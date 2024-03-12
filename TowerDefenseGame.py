@@ -1,3 +1,4 @@
+# page 1
 from kivy.config import Config
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -6,9 +7,38 @@ from kivy.clock import Clock
 from kivy.graphics import Rectangle
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
+from kivy.uix.button import Button
 import random
 
 Config.set('graphics', 'fullscreen', 'auto')
+
+class RightArea(BoxLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = 'vertical'
+        self.add_menu_items()  # Call add_menu_items from here
+
+    def add_menu_items(self):
+        button1 = Button(size_hint_y=None, height=100, width=20, text='Tower')
+        button1.background_normal = 'tower.png'
+        button1.bind(on_press=lambda instance: self.on_button_press('tower.png'))
+
+        button2 = Button(size_hint_y=None, height=200, width=100, text='Knight Tower')
+        button2.background_normal = 'Knight_Tower.png'
+        button2.bind(on_press=lambda instance: self.on_button_press('Knight_Tower.png'))
+
+        button3 = Button(size_hint_y=None, height=200, width=100, text='Mage Tower')
+        button3.background_normal = 'Mage_Tower.png'
+        button3.bind(on_press=lambda instance: self.on_button_press('Mage_Tower.png'))
+
+        self.add_widget(button1)
+        self.add_widget(button2)
+        self.add_widget(button3)
+
+    def on_button_press(self, image_source):
+        print("Button pressed:", image_source)
+        game_widget = App.get_running_app().root
+        game_widget.add_tower(image_source)
 
 class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)

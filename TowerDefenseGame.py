@@ -9,37 +9,37 @@ from kivy.uix.image import Image
 from kivy.vector import Vector
 from kivy.uix.button import Button
 import random
+from kivy.uix.label import Label
+
 
 Config.set("graphics", "fullscreen", "auto")
 
-class RightArea(BoxLayout):
+class Menu(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.orientation = "vertical"
-        self.add_menu_items() 
+        self.orientation = "horizontal"
 
     def add_menu_items(self):
-        button1 = Button(size_hint_y=None, height=100, width=20, text="Tower")
-        button1.background_normal = "tower.png"
-        button1.bind(on_press=lambda instance: self.on_button_press("tower.png"))
+        button1 = Button(size_hint_y=None, height=10, width=50, text="Tower")
+        button1.background_normal = "Picture/archer_tower.png"
+        button1.bind(on_press=lambda instance: self.on_button_press("Picture/archer_tower.png"))
 
-        button2 = Button(size_hint_y=None, height=200, width=100, text="Knight Tower")
-        button2.background_normal = "Knight_Tower.png"
-        button2.bind(on_press=lambda instance: self.on_button_press("Knight_Tower.png"))
+        button2 = Button(size_hint_y=None, height=10, width=50, text="Knight Tower")
+        button2.background_normal = "Picture/knight_Tower.png"
+        button2.bind(on_press=lambda instance: self.on_button_press("Picture/knight_Tower.png"))
 
-        button3 = Button(size_hint_y=None, height=200, width=100, text="Mage Tower")
-        button3.background_normal = "Mage_Tower.png"
-        button3.bind(on_press=lambda instance: self.on_button_press("Mage_Tower.png"))
+        button3 = Button(size_hint_y=None, height=10, width=50, text="Mage Tower")
+        button3.background_normal = "Picture/mage_Tower.png"
+        button3.bind(on_press=lambda instance: self.on_button_press("Picture/mage_Tower.png"))
 
         self.add_widget(button1)
         self.add_widget(button2)
         self.add_widget(button3)
-
+    
     def on_button_press(self, image_source):
         print("Button pressed:", image_source)
         game_widget = App.get_running_app().root
         game_widget.add_tower(image_source)
-
 
 class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
@@ -48,13 +48,18 @@ class GameWidget(BoxLayout):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.orientation = "horizontal"
+        self.orientation = "vertical"
+
         self.game_area = Widget()
         self.add_widget(self.game_area)
         self.init_environment()
         self.schedule_tasks()
         self.keys_down = set()  
 
+        self.menu = Menu()
+        self.add_widget(self.menu)
+        self.menu.add_menu_items()
+        
     def init_environment(self):
         self.draw_grass_and_road()
         self.enemies = []
@@ -84,7 +89,7 @@ class GameWidget(BoxLayout):
         tower_width = Window.width // 5
         tower_height = Window.height // 5
         tower = Image(
-            source="knight_tower.png", pos=(100, 100), size=(tower_width, tower_height)
+            source=image_source, pos=(100, 100), size=(tower_width, tower_height)
         )
         self.game_area.add_widget(tower)
 

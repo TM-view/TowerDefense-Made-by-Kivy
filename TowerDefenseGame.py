@@ -8,6 +8,8 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.button import Button
 import random
+from kivy.uix.label import Label
+
 
 Config.set("graphics", "fullscreen", "auto")
 

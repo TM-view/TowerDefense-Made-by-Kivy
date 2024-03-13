@@ -15,7 +15,7 @@ class RightArea(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "vertical"
-        self.add_menu_items()  # Call add_menu_items from here
+        self.add_menu_items()  
 
     def add_menu_items(self):
         button1 = Button(size_hint_y=None, height=100, width=20, text="Tower")
@@ -38,7 +38,6 @@ class RightArea(BoxLayout):
         print("Button pressed:", image_source)
         game_widget = App.get_running_app().root
         game_widget.add_tower(image_source)
-
 
 class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
@@ -81,7 +80,7 @@ class GameWidget(BoxLayout):
         tower_width = Window.width // 5
         tower_height = Window.height // 5
         tower = Image(
-            source="knight_tower.png", pos=(100, 100), size=(tower_width, tower_height)
+            source="Picture/knight_tower.png", pos=(100, 100), size=(tower_width, tower_height)
         )
         self.game_area.add_widget(tower)
 
@@ -97,7 +96,7 @@ class GameWidget(BoxLayout):
     
     def spawn_enemy1(self, dt):
         enemy_pos_x = random.randrange(15) * (Window.width // 15)
-        enemy = Image(source="Picture/m1.jpg", pos=(enemy_pos_x, Window.height), size=self.ENEMY_SIZE)
+        enemy = Image(source="Picture/m1.png", pos=(enemy_pos_x, Window.height), size=self.ENEMY_SIZE)
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
 
@@ -108,6 +107,9 @@ class GameWidget(BoxLayout):
         for enemy in self.enemies:
             enemy.y -= self.ENEMY_SPEED
 
+
+    def test(self,data):
+        pass
 
 class MyApp(App):
     def build(self):

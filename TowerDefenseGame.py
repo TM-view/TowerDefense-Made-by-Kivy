@@ -59,6 +59,7 @@ class GameWidget(BoxLayout):
     def schedule_tasks(self):
         Clock.schedule_interval(self.spawn_enemy, self.SPAWN_INTERVAL)
         Clock.schedule_interval(self.move_enemies, 1)
+        Clock.schedule_interval(self.spawn_enemy1, 3) 
 
     def draw_grass_and_road(self):
         grass_texture = "Picture/grass.png"
@@ -89,6 +90,12 @@ class GameWidget(BoxLayout):
             pos=(enemy_pos_x, Window.height),
             size=self.ENEMY_SIZE,
         )
+        self.game_area.add_widget(enemy)
+        self.enemies.append(enemy)
+    
+    def spawn_enemy1(self, dt):
+        enemy_pos_x = random.randrange(15) * (Window.width // 15)
+        enemy = Image(source="Picture/m1.jpg", pos=(enemy_pos_x, Window.height), size=self.ENEMY_SIZE)
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
 

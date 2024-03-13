@@ -6,7 +6,6 @@ from kivy.clock import Clock
 from kivy.graphics import Rectangle
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
-from kivy.uix.button import Button
 from kivy.vector import Vector
 import random
 
@@ -17,28 +16,6 @@ class RightArea(BoxLayout):
         super().__init__(**kwargs)
         self.orientation = "vertical"
         self.add_menu_items()  
-
-    def add_menu_items(self):
-        button1 = Button(size_hint_y=None, height=100, width=20, text="Tower")
-        button1.background_normal = "tower.png"
-        button1.bind(on_press=lambda instance: self.on_button_press("tower.png"))
-
-        button2 = Button(size_hint_y=None, height=200, width=100, text="Knight Tower")
-        button2.background_normal = "Knight_Tower.png"
-        button2.bind(on_press=lambda instance: self.on_button_press("Knight_Tower.png"))
-
-        button3 = Button(size_hint_y=None, height=200, width=100, text="Mage Tower")
-        button3.background_normal = "Mage_Tower.png"
-        button3.bind(on_press=lambda instance: self.on_button_press("Mage_Tower.png"))
-
-        self.add_widget(button1)
-        self.add_widget(button2)
-        self.add_widget(button3)
-
-    def on_button_press(self, image_source):
-        print("Button pressed:", image_source)
-        game_widget = App.get_running_app().root
-        game_widget.add_tower(image_source)
 
 class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
@@ -53,18 +30,18 @@ class GameWidget(BoxLayout):
         self.add_widget(self.game_area)
         self.init_environment()
         self.schedule_tasks()
-        self.keys_down = set()  # Initialize keys_down attribute
+        self.keys_down = set()  
 
     def init_environment(self):
         self.draw_grass_and_road()
         self.enemies = []
-        self.player = None  # Initialize player attribute
+        self.player = None  
 
     def schedule_tasks(self):
         Clock.schedule_interval(self.spawn_enemy, self.SPAWN_INTERVAL)
         Clock.schedule_interval(self.spawn_enemy1, 3)
         Clock.schedule_interval(self.update_enemies, 1/60)
-        Clock.schedule_interval(self.update_player, 1/60)  # Schedule player update
+        Clock.schedule_interval(self.update_player, 1/60) 
 
     def draw_grass_and_road(self):
         grass_texture = "Picture/grass.png"
@@ -77,13 +54,15 @@ class GameWidget(BoxLayout):
                 with self.game_area.canvas:
                     Rectangle(pos=pos, size=(tile_width, tile_height), source=grass_texture)
 
-    def add_tower(self, image_source):
+    def add_tower(self, image_source, position):
         tower_width = Window.width // 5
         tower_height = Window.height // 5
         tower = Image(
-            source="Picture/knight_tower.png", pos=(100, 100), size=(tower_width, tower_height)
+            source=image_source, 
+            pos=position,  
+            size=(tower_width, tower_height)
         )
-        self.game_area.add_widget(tower)
+        self.game_area.add_widget(tower)  
 
     def spawn_enemy(self, dt):
         enemy_pos_x = random.randrange(15) * (Window.width // 15)
@@ -120,7 +99,6 @@ class GameWidget(BoxLayout):
         if 'd' in self.keys_down:
             movement += Vector(self.PLAYER_SPEED, 0)
 
-        # Convert Vector to tuple before assigning to pos
         self.player.pos = tuple(Vector(*self.player.pos) + movement)
 
     def on_key_down(self, window, keycode, *args):
@@ -134,10 +112,16 @@ class GameWidget(BoxLayout):
             self.keys_down.remove(key)
         return True
 
+    def on_touch_up(self, touch):
+        self.selected_tower = None
+
 class MyApp(App):
     def build(self):
         game = GameWidget()
         Window.bind(on_key_down=game.on_key_down, on_key_up=game.on_key_up)
+        game.add_tower("Picture/knight_tower.png", (200, 100)) 
+        game.add_tower("Picture/knight_tower.png", (900, 100)) 
+        game.add_tower("Picture/knight_tower.png", (1600, 100)) 
         return game
 
 if __name__ == "__main__":

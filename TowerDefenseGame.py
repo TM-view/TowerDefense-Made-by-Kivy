@@ -44,6 +44,7 @@ class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
     ENEMY_SPEED = 1
     SPAWN_INTERVAL = 3
+    BULLET_SPEED = 5 
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -59,7 +60,8 @@ class GameWidget(BoxLayout):
         self.add_widget(self.menu)
         self.menu.add_menu_items()
 
-        self.tower = None  
+        self.towers = []  
+        self.bullets = [] 
     
     def init_environment(self):
         self.draw_grass_and_road()
@@ -69,6 +71,8 @@ class GameWidget(BoxLayout):
         Clock.schedule_interval(self.spawn_enemy, self.SPAWN_INTERVAL)
         Clock.schedule_interval(self.spawn_enemy1, 3)
         Clock.schedule_interval(self.update_enemies, 1 / 60)
+        Clock.schedule_interval(self.shoot, 1)  
+        Clock.schedule_interval(self.move_bullets, 1 / 60)  
 
     def draw_grass_and_road(self):
         grass_texture = "Picture/grass.png"
@@ -86,11 +90,28 @@ class GameWidget(BoxLayout):
                 with self.game_area.canvas:
                     Rectangle(pos=pos, size=(tile_width, tile_height), source=texture)
 
+    def shoot(self, dt):
+        for tower in self.towers:
+            if tower:  
+                if tower.source == 'Picture/archer_tower.png':  
+                    bullet_image = 'Picture/arrow.png'
+                elif tower.source == 'Picture/knight_Tower.png':  
+                    bullet_image = 'Picture/Bomb.png'
+                elif tower.source == 'Picture/mage_Tower.png':
+                    bullet_image = 'Picture/magic_power.png'
+                else:
+                    bullet_image = 'Picture/Bullet.png'  
+            
+                bullet = Image(source=bullet_image, pos=(tower.x + tower.width, tower.y + tower.height/2), size=(30, 30))  
+                self.game_area.add_widget(bullet)
+                self.bullets.append(bullet)
+
     def add_tower(self, image_source):
         tower_width = Window.width // 5
         tower_height = Window.height // 5
-        self.tower = Image(source=image_source, pos=(100, 100), size=(tower_width, tower_height))
-        self.game_area.add_widget(self.tower)
+        tower = Image(source=image_source, pos=(100, 100), size=(tower_width, tower_height))
+        self.game_area.add_widget(tower)
+        self.towers.append(tower)  
 
     def spawn_enemy(self, dt):
         enemy_pos_y = random.randrange(15) * (Window.height // 15)
@@ -110,12 +131,21 @@ class GameWidget(BoxLayout):
             if enemy.x == 0 :
                 self.enemies.remove(enemy)
                 self.game_area.remove_widget(enemy)
-    
-    def on_touch_move(self, touch):
-        if self.tower and touch.x > self.tower.x and touch.x < self.tower.x + self.tower.width \
-            and touch.y > self.tower.y and touch.y < self.tower.y + self.tower.height:
-            self.tower.pos = (touch.x - self.tower.width/2, touch.y - self.tower.height/2)
+
+    def move_bullets(self, dt):  
+        for bullet in self.bullets:
+            bullet.x += self.BULLET_SPEED
+            if bullet.x > Window.width: 
+                self.bullets.remove(bullet)
+                self.game_area.remove_widget(bullet)
             
+    def on_touch_move(self, touch):
+        for tower in self.towers:  
+            if tower and touch.x > tower.x and touch.x < tower.x + tower.width \
+                and touch.y > tower.y and touch.y < tower.y + tower.height:
+                tower.pos = (touch.x - tower.width/2, touch.y - tower.height/2)
+                break 
+
 class MyApp(App):
     def build(self):
         game = GameWidget()

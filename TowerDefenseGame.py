@@ -42,6 +42,7 @@ class RightArea(BoxLayout):
 class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
     SPAWN_INTERVAL = 3
+    ENEMY_SPEED = 100
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -57,6 +58,7 @@ class GameWidget(BoxLayout):
 
     def schedule_tasks(self):
         Clock.schedule_interval(self.spawn_enemy, self.SPAWN_INTERVAL)
+        Clock.schedule_interval(self.move_enemies, 1)
 
     def draw_grass_and_road(self):
         grass_texture = "Picture/grass.png"
@@ -89,6 +91,13 @@ class GameWidget(BoxLayout):
         )
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
+
+    def move_enemies(self, dt):
+        to_remove = []
+        for enemy in self.enemies:
+            enemy.pos = (enemy.pos[0], enemy.pos[1] - self.ENEMY_SPEED)
+
+
 class MyApp(App):
     def build(self):
         return GameWidget()

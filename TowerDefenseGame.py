@@ -10,7 +10,6 @@ from kivy.uix.button import Button
 import random
 from kivy.uix.label import Label
 
-
 Config.set("graphics", "fullscreen", "auto")
 
 class Menu(BoxLayout):
@@ -62,7 +61,8 @@ class GameWidget(BoxLayout):
 
         self.towers = []  
         self.bullets = [] 
-    
+        self.to_remove = []  
+
     def init_environment(self):
         self.draw_grass_and_road()
         self.enemies = []
@@ -128,16 +128,29 @@ class GameWidget(BoxLayout):
     def update_enemies(self, dt):
         for enemy in self.enemies:
             enemy.x -= self.ENEMY_SPEED
-            if enemy.x == 0 :
+            if enemy.x == 0:
                 self.enemies.remove(enemy)
                 self.game_area.remove_widget(enemy)
+            for bullet in self.bullets:
+                if bullet.collide_widget(enemy):
+                    self.bullets.remove(bullet)
+                    self.game_area.remove_widget(bullet)
+                    self.enemies.remove(enemy)
+                    self.game_area.remove_widget(enemy)
+                    break
 
     def move_bullets(self, dt):  
         for bullet in self.bullets:
             bullet.x += self.BULLET_SPEED
             if bullet.x > Window.width: 
-                self.bullets.remove(bullet)
-                self.game_area.remove_widget(bullet)
+                self.to_remove.append(bullet) 
+        
+        for item in self.to_remove:
+            if item in self.bullets:
+                self.bullets.remove(item)
+                self.game_area.remove_widget(item)
+        
+        self.to_remove.clear()  
             
     def on_touch_move(self, touch):
         for tower in self.towers:  

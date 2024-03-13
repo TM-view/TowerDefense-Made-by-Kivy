@@ -6,11 +6,11 @@ from kivy.clock import Clock
 from kivy.graphics import Rectangle
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
+from kivy.vector import Vector
 from kivy.uix.button import Button
 import random
 
 Config.set("graphics", "fullscreen", "auto")
-
 
 class RightArea(BoxLayout):
     def __init__(self, **kwargs):
@@ -53,6 +53,7 @@ class GameWidget(BoxLayout):
         self.add_widget(self.game_area)
         self.init_environment()
         self.schedule_tasks()
+        self.keys_down = set()  
 
     def init_environment(self):
         self.draw_grass_and_road()
@@ -66,7 +67,6 @@ class GameWidget(BoxLayout):
     def draw_grass_and_road(self):
         grass_texture = "Picture/grass.png"
         road_texture = "Picture/dirt.jpg"
-
         tile_width = Window.width // 7
         tile_height = Window.height // 8
 
@@ -116,7 +116,15 @@ class GameWidget(BoxLayout):
                 self.game_area.remove_widget(enemy)
 class MyApp(App):
     def build(self):
-        return GameWidget()
+        game = GameWidget()
+        # Window.bind(on_key_down=game.on_key_down, on_key_up=game.on_key_up)
+        # game.add_tower("Picture/knight_tower.png", (200, 100)) 
+        # game.add_tower("Picture/archer_tower.png", (900, 100)) 
+        # game.add_tower("Picture/mage_tower.png", (1600, 100))
+        # game.add_tower("Picture/knight_tower.png", (100,100 )) 
+        # game.add_tower("Picture/archer_tower.png", (100,450 )) 
+        # game.add_tower("Picture/mage_tower.png", (100,900))  
+        return game
 
 
 if __name__ == "__main__":

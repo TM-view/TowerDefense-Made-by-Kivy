@@ -119,9 +119,13 @@ class MyApp(App):
     def build(self):
         game = GameWidget()
         Window.bind(on_key_down=game.on_key_down, on_key_up=game.on_key_up)
-        game.add_tower("Picture/knight_tower.png", (200, 100)) 
-        game.add_tower("Picture/archer_tower.png", (900, 100)) 
-        game.add_tower("Picture/mage_tower.png", (1600, 100)) 
+        # game.add_tower("Picture/knight_tower.png", (200, 100)) 
+        # game.add_tower("Picture/archer_tower.png", (900, 100)) 
+        # game.add_tower("Picture/mage_tower.png", (1600, 100))
+        game.add_tower("Picture/knight_tower.png", (100,100 )) 
+        game.add_tower("Picture/archer_tower.png", (100,450 )) 
+        game.add_tower("Picture/mage_tower.png", (100,900))  
+
         return game
 
 if __name__ == "__main__":

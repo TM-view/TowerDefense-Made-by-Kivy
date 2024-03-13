@@ -6,13 +6,12 @@ from kivy.clock import Clock
 from kivy.graphics import Rectangle
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
-from kivy.vector import Vector
 from kivy.uix.button import Button
 import random
-from kivy.uix.label import Label
 
 
 Config.set("graphics", "fullscreen", "auto")
+
 
 class Menu(BoxLayout):
     def __init__(self, **kwargs):
@@ -20,26 +19,33 @@ class Menu(BoxLayout):
         self.orientation = "horizontal"
 
     def add_menu_items(self):
-        button1 = Button(size_hint_y=None, height=10, width=50, text="Tower")
+        button1 = Button(size_hint_y=None, height=50, width=150, text="Tower")
         button1.background_normal = "Picture/archer_tower.png"
-        button1.bind(on_press=lambda instance: self.on_button_press("Picture/archer_tower.png"))
+        button1.bind(
+            on_press=lambda instance: self.on_button_press("Picture/archer_tower.png")
+        )
 
-        button2 = Button(size_hint_y=None, height=10, width=50, text="Knight Tower")
+        button2 = Button(size_hint_y=None, height=50, width=150, text="Knight Tower")
         button2.background_normal = "Picture/knight_Tower.png"
-        button2.bind(on_press=lambda instance: self.on_button_press("Picture/knight_Tower.png"))
+        button2.bind(
+            on_press=lambda instance: self.on_button_press("Picture/knight_Tower.png")
+        )
 
-        button3 = Button(size_hint_y=None, height=10, width=50, text="Mage Tower")
+        button3 = Button(size_hint_y=None, height=50, width=150, text="Mage Tower")
         button3.background_normal = "Picture/mage_Tower.png"
-        button3.bind(on_press=lambda instance: self.on_button_press("Picture/mage_Tower.png"))
+        button3.bind(
+            on_press=lambda instance: self.on_button_press("Picture/mage_Tower.png")
+        )
 
         self.add_widget(button1)
         self.add_widget(button2)
         self.add_widget(button3)
-    
+
     def on_button_press(self, image_source):
         print("Button pressed:", image_source)
         game_widget = App.get_running_app().root
         game_widget.add_tower(image_source)
+
 
 class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
@@ -54,12 +60,12 @@ class GameWidget(BoxLayout):
         self.add_widget(self.game_area)
         self.init_environment()
         self.schedule_tasks()
-        self.keys_down = set()  
+        self.keys_down = set()
 
         self.menu = Menu()
         self.add_widget(self.menu)
         self.menu.add_menu_items()
-        
+
     def init_environment(self):
         self.draw_grass_and_road()
         self.enemies = []
@@ -73,7 +79,7 @@ class GameWidget(BoxLayout):
         grass_texture = "Picture/grass.png"
         road_texture = "Picture/dirt.jpg"
         tile_width = Window.width // 7
-        tile_height = Window.height // 8
+        tile_height = Window.height // 7
 
         for i in range(15):
             for j in range(12):
@@ -96,8 +102,8 @@ class GameWidget(BoxLayout):
     def spawn_enemy(self, dt):
         enemy_pos_y = random.randrange(15) * (Window.height // 15)
         enemy = Image(
-            source="Picture/enemy.png",
-            pos=(Window.width,enemy_pos_y),
+            source="Picture/s1.png",
+            pos=(Window.width, enemy_pos_y),
             size=self.ENEMY_SIZE,
         )
         self.game_area.add_widget(enemy)
@@ -116,20 +122,20 @@ class GameWidget(BoxLayout):
     def update_enemies(self, dt):
         for enemy in self.enemies:
             enemy.x -= self.ENEMY_SPEED
-            if enemy.x == 0 :
+            if enemy.x == 0:
                 self.enemies.remove(enemy)
                 self.game_area.remove_widget(enemy)
+            else:
+                self.update_animation(enemy)
+
+    def update_animation(self, enemy):
+        current_pose = int(enemy.source[-5])
+        next_pose = current_pose + 1 if current_pose < 6 else 1
+        enemy.source = f"Picture/s{next_pose}.png"
+
 class MyApp(App):
     def build(self):
-        game = GameWidget()
-        # Window.bind(on_key_down=game.on_key_down, on_key_up=game.on_key_up)
-        # game.add_tower("Picture/knight_tower.png", (200, 100)) 
-        # game.add_tower("Picture/archer_tower.png", (900, 100)) 
-        # game.add_tower("Picture/mage_tower.png", (1600, 100))
-        # game.add_tower("Picture/knight_tower.png", (100,100 )) 
-        # game.add_tower("Picture/archer_tower.png", (100,450 )) 
-        # game.add_tower("Picture/mage_tower.png", (100,900))  
-        return game
+        return GameWidget()
 
 
 if __name__ == "__main__":

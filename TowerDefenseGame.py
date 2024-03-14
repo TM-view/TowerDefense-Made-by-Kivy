@@ -50,7 +50,7 @@ class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
     ENEMY_SPEED = 1
     SPAWN_INTERVAL = 3
-    BULLET_SPEED = 5 
+    BULLET_SPEED = 5
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -66,9 +66,9 @@ class GameWidget(BoxLayout):
         self.add_widget(self.menu)
         self.menu.add_menu_items()
 
-        self.towers = []  
-        self.bullets = [] 
-        self.to_remove = []  
+        self.towers = []
+        self.bullets = []
+        self.to_remove = []
 
     def init_environment(self):
         self.draw_grass_and_road()
@@ -78,8 +78,9 @@ class GameWidget(BoxLayout):
         Clock.schedule_interval(self.spawn_enemy, self.SPAWN_INTERVAL)
         Clock.schedule_interval(self.spawn_enemy1, 3)
         Clock.schedule_interval(self.update_enemies, 1 / 60)
-        Clock.schedule_interval(self.shoot, 1)  
-        Clock.schedule_interval(self.move_bullets, 1 / 60)  
+        Clock.schedule_interval(self.shoot, 1)
+        Clock.schedule_interval(self.move_bullets, 1 / 60)
+        Clock.schedule_interval(self.update_animation, 1 / 6)
 
     def draw_grass_and_road(self):
         grass_texture = "Picture/grass.png"
@@ -99,26 +100,32 @@ class GameWidget(BoxLayout):
 
     def shoot(self, dt):
         for tower in self.towers:
-            if tower:  
-                if tower.source == 'Picture/archer_tower.png':  
-                    bullet_image = 'Picture/arrow.png'
-                elif tower.source == 'Picture/knight_Tower.png':  
-                    bullet_image = 'Picture/Bomb.png'
-                elif tower.source == 'Picture/mage_Tower.png':
-                    bullet_image = 'Picture/magic_power.png'
+            if tower:
+                if tower.source == "Picture/archer_tower.png":
+                    bullet_image = "Picture/arrow.png"
+                elif tower.source == "Picture/knight_Tower.png":
+                    bullet_image = "Picture/Bomb.png"
+                elif tower.source == "Picture/mage_Tower.png":
+                    bullet_image = "Picture/magic_power.png"
                 else:
-                    bullet_image = 'Picture/Bullet.png'  
-            
-                bullet = Image(source=bullet_image, pos=(tower.x + tower.width, tower.y + tower.height/2), size=(30, 30))  
+                    bullet_image = "Picture/Bullet.png"
+
+                bullet = Image(
+                    source=bullet_image,
+                    pos=(tower.x + tower.width, tower.y + tower.height / 2),
+                    size=(30, 30),
+                )
                 self.game_area.add_widget(bullet)
                 self.bullets.append(bullet)
 
     def add_tower(self, image_source):
         tower_width = Window.width // 5
         tower_height = Window.height // 5
-        tower = Image(source=image_source, pos=(100, 100), size=(tower_width, tower_height))
+        tower = Image(
+            source=image_source, pos=(100, 100), size=(tower_width, tower_height)
+        )
         self.game_area.add_widget(tower)
-        self.towers.append(tower)  
+        self.towers.append(tower)
 
     def spawn_enemy(self, dt):
         enemy_pos_y = random.randrange(15) * (Window.height // 15)
@@ -132,7 +139,11 @@ class GameWidget(BoxLayout):
 
     def spawn_enemy1(self, dt):
         enemy_pos_x = random.randrange(15) * (Window.width // 15)
-        enemy = Image(source="Picture/enemy2.png", pos=(enemy_pos_x, Window.height), size=self.ENEMY_SIZE)
+        enemy = Image(
+            source="Picture/enemy2.png",
+            pos=(enemy_pos_x, Window.height),
+            size=self.ENEMY_SIZE,
+        )
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
 
@@ -142,8 +153,6 @@ class GameWidget(BoxLayout):
             if enemy.x == 0:
                 self.enemies.remove(enemy)
                 self.game_area.remove_widget(enemy)
-            else:
-                self.update_animation(enemy)
             for bullet in self.bullets:
                 if bullet.collide_widget(enemy):
                     self.bullets.remove(bullet)
@@ -152,36 +161,46 @@ class GameWidget(BoxLayout):
                     self.game_area.remove_widget(enemy)
                     break
 
+    def update_animation(self, dt):
+        for enemy in self.enemies :
+            current_pose = int(enemy.source[-5])
+            next_pose = current_pose + 1 if current_pose < 6 else 1
+            self.change_animation(enemy, next_pose)
 
-    def update_animation(self, enemy):
-        current_pose = int(enemy.source[-5])
-        next_pose = current_pose + 1 if current_pose < 6 else 1
-        enemy.source = f"Picture/s{next_pose}.png"
+    def change_animation(self, enemy, new_pose):
+        enemy.source = f"Picture/s{new_pose}.png"
 
-    def move_bullets(self, dt):  
+    def move_bullets(self, dt):
         for bullet in self.bullets:
             bullet.x += self.BULLET_SPEED
-            if bullet.x > Window.width: 
-                self.to_remove.append(bullet) 
-        
+            if bullet.x > Window.width:
+                self.to_remove.append(bullet)
+
         for item in self.to_remove:
             if item in self.bullets:
                 self.bullets.remove(item)
                 self.game_area.remove_widget(item)
-        
-        self.to_remove.clear()  
-            
+
+        self.to_remove.clear()
+
     def on_touch_move(self, touch):
-        for tower in self.towers:  
-            if tower and touch.x > tower.x and touch.x < tower.x + tower.width \
-                and touch.y > tower.y and touch.y < tower.y + tower.height:
-                tower.pos = (touch.x - tower.width/2, touch.y - tower.height/2)
-                break 
+        for tower in self.towers:
+            if (
+                tower
+                and touch.x > tower.x
+                and touch.x < tower.x + tower.width
+                and touch.y > tower.y
+                and touch.y < tower.y + tower.height
+            ):
+                tower.pos = (touch.x - tower.width / 2, touch.y - tower.height / 2)
+                break
+
 
 class MyApp(App):
     def build(self):
         game = GameWidget()
         return game
+
 
 if __name__ == "__main__":
     MyApp().run()

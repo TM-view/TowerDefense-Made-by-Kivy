@@ -7,10 +7,14 @@ from kivy.graphics import Rectangle
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.button import Button
+from kivy.uix.behaviors import ButtonBehavior
+from kivy.uix.image import AsyncImage
 import random
 
 Config.set("graphics", "fullscreen", "auto")
 
+class TowerImage(ButtonBehavior, AsyncImage):
+    pass
 
 class Menu(BoxLayout):
     def __init__(self, **kwargs):
@@ -69,6 +73,7 @@ class GameWidget(BoxLayout):
         self.towers = []
         self.bullets = []
         self.to_remove = []
+        self.selected_tower = None
 
     def init_environment(self):
         self.draw_grass_and_road()
@@ -119,13 +124,7 @@ class GameWidget(BoxLayout):
                 self.bullets.append(bullet)
 
     def add_tower(self, image_source):
-        tower_width = Window.width // 5
-        tower_height = Window.height // 5
-        tower = Image(
-            source=image_source, pos=(100, 100), size=(tower_width, tower_height)
-        )
-        self.game_area.add_widget(tower)
-        self.towers.append(tower)
+        self.selected_tower = image_source
 
     def spawn_enemy(self, dt):
         enemy_pos_y = random.randrange(15) * (Window.height // 15)
@@ -162,7 +161,7 @@ class GameWidget(BoxLayout):
                     break
 
     def update_animation(self, dt):
-        for enemy in self.enemies :
+        for enemy in self.enemies:
             current_pose = int(enemy.source[-5])
             next_pose = current_pose + 1 if current_pose < 6 else 1
             self.change_animation(enemy, next_pose)
@@ -183,17 +182,28 @@ class GameWidget(BoxLayout):
 
         self.to_remove.clear()
 
-    def on_touch_move(self, touch):
-        for tower in self.towers:
-            if (
-                tower
-                and touch.x > tower.x
-                and touch.x < tower.x + tower.width
-                and touch.y > tower.y
-                and touch.y < tower.y + tower.height
-            ):
-                tower.pos = (touch.x - tower.width / 2, touch.y - tower.height / 2)
-                break
+    def on_touch_down(self, touch):
+        if self.selected_tower:
+            tower_width = Window.width // 5
+            tower_height = Window.height // 5
+
+    
+            touch_pos_x, touch_pos_y = self.game_area.to_widget(*touch.pos)
+
+            tower = TowerImage(
+                source=self.selected_tower, pos=(touch_pos_x - tower_width / 2, touch_pos_y - tower_height / 2),
+                size=(tower_width, tower_height)
+            )
+            self.game_area.add_widget(tower)
+            self.towers.append(tower)
+            self.selected_tower = None
+            return True
+        return super().on_touch_down(touch)
+
+
+    def on_button_press(self, image_source):
+        print("Button pressed:", image_source)
+        self.selected_tower = image_source
 
 
 class MyApp(App):

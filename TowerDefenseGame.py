@@ -3,12 +3,13 @@ from kivy.app import App
 from kivy.uix.widget import Widget
 from kivy.core.window import Window
 from kivy.clock import Clock
-from kivy.graphics import Rectangle
+from kivy.graphics import Rectangle, Color  # Import Color for drawing background
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.button import Button
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.image import AsyncImage
+from kivy.uix.label import Label  # Import Label for displaying HP
 import random
 
 Config.set("graphics", "fullscreen", "auto")
@@ -74,7 +75,7 @@ class GameWidget(BoxLayout):
         self.bullets = []
         self.to_remove = []
         self.selected_tower = None
-        # กำหนดตัวแปร hp 
+        # กำหนดตัวแปร hp
         self.enemy_hp = {
             "Picture/s1.png": 2,  
             "Picture/enemy2.png": 3,  
@@ -138,7 +139,6 @@ class GameWidget(BoxLayout):
             pos=(Window.width, enemy_pos_y),
             size=self.ENEMY_SIZE,
         )
-        # เพิ่มค่า HP
         enemy.hp = self.enemy_hp[enemy.source]  
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
@@ -150,27 +150,65 @@ class GameWidget(BoxLayout):
             pos=(enemy_pos_x, Window.height),
             size=self.ENEMY_SIZE,
         )
-        # เพิ่มค่า HP 
         enemy.hp = self.enemy_hp[enemy.source]  
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
 
     def update_enemies(self, dt):
+        # เก็บ enemy ที่ต้องการลบ
+        enemies_to_remove = []
         for enemy in self.enemies:
             enemy.x -= self.ENEMY_SPEED
-            if enemy.x == 0:
-                self.enemies.remove(enemy)
-                self.game_area.remove_widget(enemy)
+            if enemy.x <= 0:
+                enemies_to_remove.append(enemy) 
             for bullet in self.bullets:
                 if bullet.collide_widget(enemy):
                     self.bullets.remove(bullet)
                     self.game_area.remove_widget(bullet)
-                    #hp seting naja
                     enemy.hp -= 1  
                     if enemy.hp <= 0:
-                        self.enemies.remove(enemy)
-                        self.game_area.remove_widget(enemy)
+                        enemies_to_remove.append(enemy)  
+                        if hasattr(enemy, 'hp_label'):
+                            self.game_area.remove_widget(enemy.hp_label)
+                            del enemy.hp_label
                     break
+        
+        # ลบ enemies ที่ต้องการลบออกจาก self.enemies และ game_area
+        # เจอปัญหาว่ามันลบhp ไม่ออก
+        for enemy in enemies_to_remove:
+            self.enemies.remove(enemy)
+            self.game_area.remove_widget(enemy)
+        
+        # อัพเดท HP label
+        for enemy in self.enemies:
+            if enemy.hp > 0:
+                # ไว้ตรงกลาง label
+                label_x = enemy.x + (enemy.width - 50) / 2  
+                label_y = enemy.y - 30  
+                # สร้าง HP label
+                if not hasattr(enemy, 'hp_label'):
+                    enemy.hp_label = Label(
+                        text=f"HP: {enemy.hp}",
+                        pos=(label_x, label_y),
+                        size=(50, 20),
+                        color=(1, 0, 0, 1),
+                        font_size=12,
+                        bold=True
+                    )
+                    self.game_area.add_widget(enemy.hp_label)
+                else:
+                    # check HP label
+                    enemy.hp_label.pos = (label_x, label_y)
+                    enemy.hp_label.text = f"HP: {enemy.hp}"
+            else:
+                # del label เมื่อศัตรูถูกลบ hp
+                # ลบไม่ออกอีกอันถ้าไม่ลบ area
+                if hasattr(enemy, 'hp_label'):
+                    self.game_area.remove_widget(enemy.hp_label)
+                    del enemy.hp_label
+
+
+
 
     def update_animation(self, dt):
         for enemy in self.enemies:

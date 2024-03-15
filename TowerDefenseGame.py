@@ -74,6 +74,11 @@ class GameWidget(BoxLayout):
         self.bullets = []
         self.to_remove = []
         self.selected_tower = None
+        # กำหนดตัวแปร hp 
+        self.enemy_hp = {
+            "Picture/s1.png": 2,  
+            "Picture/enemy2.png": 3,  
+        }
 
     def init_environment(self):
         self.draw_grass_and_road()
@@ -133,6 +138,8 @@ class GameWidget(BoxLayout):
             pos=(Window.width, enemy_pos_y),
             size=self.ENEMY_SIZE,
         )
+        # เพิ่มค่า HP
+        enemy.hp = self.enemy_hp[enemy.source]  
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
 
@@ -143,6 +150,8 @@ class GameWidget(BoxLayout):
             pos=(enemy_pos_x, Window.height),
             size=self.ENEMY_SIZE,
         )
+        # เพิ่มค่า HP 
+        enemy.hp = self.enemy_hp[enemy.source]  
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
 
@@ -156,8 +165,11 @@ class GameWidget(BoxLayout):
                 if bullet.collide_widget(enemy):
                     self.bullets.remove(bullet)
                     self.game_area.remove_widget(bullet)
-                    self.enemies.remove(enemy)
-                    self.game_area.remove_widget(enemy)
+                    #hp seting naja
+                    enemy.hp -= 1  
+                    if enemy.hp <= 0:
+                        self.enemies.remove(enemy)
+                        self.game_area.remove_widget(enemy)
                     break
 
     def update_animation(self, dt):
@@ -187,7 +199,6 @@ class GameWidget(BoxLayout):
             tower_width = Window.width // 5
             tower_height = Window.height // 5
 
-    
             touch_pos_x, touch_pos_y = self.game_area.to_widget(*touch.pos)
 
             tower = TowerImage(
@@ -199,7 +210,6 @@ class GameWidget(BoxLayout):
             self.selected_tower = None
             return True
         return super().on_touch_down(touch)
-
 
     def on_button_press(self, image_source):
         print("Button pressed:", image_source)

@@ -23,19 +23,20 @@ class Menu(BoxLayout):
         self.orientation = "horizontal"
 
     def add_menu_items(self):
-        button1 = Button(size_hint_y=None, height=50, width=150, text="Tower")
+        tower_prices = GameWidget.TOWER_PRICES  # 
+        button1 = Button(size_hint_y=None, height=50, width=150, text=f"Tower\n${tower_prices['Picture/archer_tower.png']}")
         button1.background_normal = "Picture/archer_tower.png"
         button1.bind(
             on_press=lambda instance: self.on_button_press("Picture/archer_tower.png")
         )
 
-        button2 = Button(size_hint_y=None, height=50, width=150, text="Knight Tower")
+        button2 = Button(size_hint_y=None, height=50, width=150, text=f"Knight Tower\n${tower_prices['Picture/knight_Tower.png']}")
         button2.background_normal = "Picture/knight_Tower.png"
         button2.bind(
             on_press=lambda instance: self.on_button_press("Picture/knight_Tower.png")
         )
 
-        button3 = Button(size_hint_y=None, height=50, width=150, text="Mage Tower")
+        button3 = Button(size_hint_y=None, height=50, width=150, text=f"Mage Tower\n${tower_prices['Picture/mage_Tower.png']}")
         button3.background_normal = "Picture/mage_Tower.png"
         button3.bind(
             on_press=lambda instance: self.on_button_press("Picture/mage_Tower.png")
@@ -50,13 +51,18 @@ class Menu(BoxLayout):
         game_widget = App.get_running_app().root
         game_widget.add_tower(image_source)
 
-
 class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
     ENEMY_SPEED = 1
     SPAWN_INTERVAL = 3
     BULLET_SPEED = 5
-    ##set base
+
+    TOWER_PRICES = {
+        "Picture/archer_tower.png": 50,
+        "Picture/knight_Tower.png": 75,
+        "Picture/mage_Tower.png": 100,
+    }
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "vertical"
@@ -75,15 +81,13 @@ class GameWidget(BoxLayout):
         self.bullets = []
         self.to_remove = []
         self.selected_tower = None
-        self.money = 0  
-        self.enemy_hp = {
-            "Picture/s1.png": 2,  
-            "Picture/enemy2.png": 3,  
-        }
+        self.money = 100  
 
-        # เงิน
         self.money_label = Label(text=f"Money: {self.money}", size_hint_y=None, height=50)
         self.add_widget(self.money_label)
+
+        self.menu.size_hint = (None, None)
+        self.menu.size = (700, 8000)
 
     def init_environment(self):
         self.draw_grass_and_road()
@@ -134,7 +138,10 @@ class GameWidget(BoxLayout):
                 self.bullets.append(bullet)
 
     def add_tower(self, image_source):
-        self.selected_tower = image_source
+        if self.money >= self.TOWER_PRICES.get(image_source, 0):
+            self.selected_tower = image_source
+            self.money -= self.TOWER_PRICES.get(image_source, 0)
+            self.money_label.text = f"Money: {self.money}"
 
     def spawn_enemy(self, dt):
         enemy_pos_y = random.randrange(15) * (Window.height // 15)
@@ -143,7 +150,6 @@ class GameWidget(BoxLayout):
             pos=(Window.width, enemy_pos_y),
             size=self.ENEMY_SIZE,
         )
-        enemy.hp = self.enemy_hp[enemy.source]  
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
 
@@ -154,12 +160,10 @@ class GameWidget(BoxLayout):
             pos=(enemy_pos_x, Window.height),
             size=self.ENEMY_SIZE,
         )
-        enemy.hp = self.enemy_hp[enemy.source]  
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
 
     def update_enemies(self, dt):
-        # เก็บ enemy ที่ต้องการลบ
         enemies_to_remove = []
         for enemy in self.enemies:
             enemy.x -= self.ENEMY_SPEED
@@ -169,51 +173,14 @@ class GameWidget(BoxLayout):
                 if bullet.collide_widget(enemy):
                     self.bullets.remove(bullet)
                     self.game_area.remove_widget(bullet)
-                    enemy.hp -= 1  
-                    if enemy.hp <= 0:
-                        enemies_to_remove.append(enemy)  
-                        if hasattr(enemy, 'hp_label'):
-                            self.game_area.remove_widget(enemy.hp_label)
-                            del enemy.hp_label
-        
+                    enemies_to_remove.append(enemy)
                     self.money += 10 
                     self.money_label.text = f"Money: {self.money}"
                     break
         
-        # ลบ enemies ที่ต้องการลบออกจาก self.enemies และ game_area
-        # เจอปัญหาว่ามันลบhp ไม่ออก
         for enemy in enemies_to_remove:
             self.enemies.remove(enemy)
             self.game_area.remove_widget(enemy)
-        
-        # อัพเดท HP label
-        for enemy in self.enemies:
-            if enemy.hp > 0:
-                # ไว้ตรงกลาง label
-                label_x = enemy.x + (enemy.width - 50) / 2  
-                label_y = enemy.y - 30  
-                # สร้าง HP label
-                if not hasattr(enemy, 'hp_label'):
-                    enemy.hp_label = Label(
-                        text=f"HP: {enemy.hp}",
-                        pos=(label_x, label_y),
-                        size=(50, 20),
-                        color=(1, 0, 0, 1),
-                        font_size=12,
-                        bold=True
-                    )
-                    self.game_area.add_widget(enemy.hp_label)
-                else:
-                    # check HP label
-                    enemy.hp_label.pos = (label_x, label_y)
-                    enemy.hp_label.text = f"HP: {enemy.hp}"
-            else:
-                # del label เมื่อศัตรูถูกลบ hp
-                # ลบไม่ออกอีกอันถ้าไม่ลบ area
-                if hasattr(enemy, 'hp_label'):
-                    self.game_area.remove_widget(enemy.hp_label)
-                    del enemy.hp_label
-
 
     def update_animation(self, dt):
         for enemy in self.enemies:

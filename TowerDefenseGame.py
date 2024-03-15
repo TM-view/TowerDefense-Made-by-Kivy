@@ -3,13 +3,13 @@ from kivy.app import App
 from kivy.uix.widget import Widget
 from kivy.core.window import Window
 from kivy.clock import Clock
-from kivy.graphics import Rectangle, Color  # Import Color for drawing background
+from kivy.graphics import Rectangle, Color  
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.button import Button
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.image import AsyncImage
-from kivy.uix.label import Label  # Import Label for displaying HP
+from kivy.uix.label import Label
 import random
 
 Config.set("graphics", "fullscreen", "auto")
@@ -56,7 +56,7 @@ class GameWidget(BoxLayout):
     ENEMY_SPEED = 1
     SPAWN_INTERVAL = 3
     BULLET_SPEED = 5
-
+    ##set base
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "vertical"
@@ -75,11 +75,15 @@ class GameWidget(BoxLayout):
         self.bullets = []
         self.to_remove = []
         self.selected_tower = None
-        # กำหนดตัวแปร hp
+        self.money = 0  
         self.enemy_hp = {
             "Picture/s1.png": 2,  
             "Picture/enemy2.png": 3,  
         }
+
+        # เงิน
+        self.money_label = Label(text=f"Money: {self.money}", size_hint_y=None, height=50)
+        self.add_widget(self.money_label)
 
     def init_environment(self):
         self.draw_grass_and_road()
@@ -171,6 +175,9 @@ class GameWidget(BoxLayout):
                         if hasattr(enemy, 'hp_label'):
                             self.game_area.remove_widget(enemy.hp_label)
                             del enemy.hp_label
+        
+                    self.money += 10 
+                    self.money_label.text = f"Money: {self.money}"
                     break
         
         # ลบ enemies ที่ต้องการลบออกจาก self.enemies และ game_area
@@ -206,8 +213,6 @@ class GameWidget(BoxLayout):
                 if hasattr(enemy, 'hp_label'):
                     self.game_area.remove_widget(enemy.hp_label)
                     del enemy.hp_label
-
-
 
 
     def update_animation(self, dt):

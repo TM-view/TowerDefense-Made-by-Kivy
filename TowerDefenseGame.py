@@ -70,6 +70,9 @@ class GameWidget(BoxLayout):
         "Picture/mage_Tower.png": 300,
     }
 
+    UPGRADE_COST = 100
+    UPGRADE_MULTIPLIER = 0.8  # Decrease shooting interval by 20% per upgrade
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "vertical"
@@ -265,6 +268,19 @@ class GameWidget(BoxLayout):
         tower_name_label = Label(text=self.selected_tower.split("/")[-1].split(".")[0], pos=(touch_pos_x, touch_pos_y - 50), size=(150, 20), color=(1, 1, 1, 1), font_size=12, bold=True)
         self.game_area.add_widget(tower_name_label)
 
+        upgrade_button = Button(text="Upgrade", pos=(touch_pos_x, touch_pos_y - 70), size=(100, 30))
+        upgrade_button.bind(on_press=lambda instance: self.upgrade_tower(touch_pos_x, touch_pos_y))
+        self.game_area.add_widget(upgrade_button)
+
+    def upgrade_tower(self, tower_x, tower_y):
+        for tower in self.towers:
+            if tower.x == tower_x and tower.y == tower_y:
+                if self.money >= self.UPGRADE_COST:
+                    self.BULLET_SPEED *= self.UPGRADE_MULTIPLIER
+                    self.money -= self.UPGRADE_COST
+                    self.money_label.text = f"Money: {self.money}"
+                else:
+                    print("Not enough money to upgrade")
 
 class MyApp(App):
     def build(self):

@@ -92,8 +92,9 @@ class GameWidget(BoxLayout):
         "Picture/mage_Tower.png": 300,
     }
 
-    UPGRADE_COST = 100
-    UPGRADE_MULTIPLIER = 0.8  # Decrease shooting interval by 20% per upgrade
+    WAVE_ENEMY_COUNTS = [10]
+    current_wave = 0
+    remaining_enemies = 0
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -120,9 +121,26 @@ class GameWidget(BoxLayout):
         )
         self.add_widget(self.money_label)
 
+        self.remaining_enemies_label = Label(
+            text="Remaining Enemies: 0",
+            size_hint_y=None,
+            height=30,
+            font_size=20
+        )
+        self.add_widget(self.remaining_enemies_label)
+
+        self.current_wave_label = Label(
+            text="Wave: 1",
+            size_hint_y=None,
+            height=30,
+            font_size=20
+        )
+        self.add_widget(self.current_wave_label)
+
         self.menu.size_hint = (None, None)
         self.menu.size = (500, 200)
         self.menu.pos_hint = {"center_x": 0.5}
+
 
     def init_environment(self):
         self.draw_grass_and_road()
@@ -181,15 +199,29 @@ class GameWidget(BoxLayout):
             self.money_label.text = f"Money: {self.money}"
 
     def spawn_enemy(self, dt):
-        enemy_pos_y = random.randrange(1, 4) * (Window.height // 5)
-        enemy = Image(
-            source="Picture/s1.png",
-            pos=(Window.width, enemy_pos_y),
-            size=self.ENEMY_SIZE,
-        )
-        enemy.hp = 50
-        self.game_area.add_widget(enemy)
-        self.enemies.append(enemy)
+        if self.remaining_enemies == 0:
+            self.current_wave += 1
+            if self.current_wave <= len(self.WAVE_ENEMY_COUNTS):
+                self.remaining_enemies = self.WAVE_ENEMY_COUNTS[self.current_wave - 1]
+                self.WAVE_ENEMY_COUNTS.append(self.WAVE_ENEMY_COUNTS[-1] + 10)
+                self.current_wave_label.text = f"Wave: {self.current_wave}"
+
+        if self.remaining_enemies > 0:
+            enemy_pos_y = random.randrange(1, 4) * (Window.height // 5)
+            enemy = Image(
+                source="Picture/s1.png",
+                pos=(Window.width, enemy_pos_y),
+                size=self.ENEMY_SIZE,
+            )
+            enemy.hp = 50
+            self.game_area.add_widget(enemy)
+            self.enemies.append(enemy)
+            self.remaining_enemies -= 1
+            self.update_remaining_enemies_label()
+
+
+    def update_remaining_enemies_label(self):
+        self.remaining_enemies_label.text = f"Remaining Enemies: {self.remaining_enemies_in_wave()}"
 
     def update_enemies(self, dt):
         enemies_to_remove = []
@@ -307,24 +339,14 @@ class GameWidget(BoxLayout):
         )
         self.game_area.add_widget(tower_name_label)
 
-        upgrade_button = Button(text="Upgrade", pos=(touch_pos_x, touch_pos_y - 70), size=(100, 30))
-        upgrade_button.bind(on_press=lambda instance: self.upgrade_tower(touch_pos_x, touch_pos_y))
-        self.game_area.add_widget(upgrade_button)
-
-    def upgrade_tower(self, tower_x, tower_y):
-        for tower in self.towers:
-            if tower.x == tower_x and tower.y == tower_y:
-                if self.money >= self.UPGRADE_COST:
-                    self.BULLET_SPEED *= self.UPGRADE_MULTIPLIER
-                    self.money -= self.UPGRADE_COST
-                    self.money_label.text = f"Money: {self.money}"
-                else:
-                    print("Not enough money to upgrade")
+    def remaining_enemies_in_wave(self):
+        return self.remaining_enemies
 
 class MyApp(App):
     def build(self):
         Window.fullscreen = "auto"
-        return GameWidget()
+        game_widget = GameWidget()
+        return game_widget
 
 
 if __name__ == "__main__":

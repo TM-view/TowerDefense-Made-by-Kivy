@@ -122,7 +122,7 @@ class GameWidget(BoxLayout):
         self.to_remove = []
         self.selected_tower = None
 
-        self.money = 1000
+        self.money = 500
         self.money_label = Label(
             text=f"$Money: {self.money}", size_hint_y=None, height=30, font_size=36
         )
@@ -230,7 +230,7 @@ class GameWidget(BoxLayout):
                 pos=(Window.width, enemy_pos_y),
                 size=self.ENEMY_SIZE,
             )
-            enemy.hp = 50
+            enemy.hp = 10
             self.game_area.add_widget(enemy)
             self.enemies.append(enemy)
             self.remaining_enemies -= 1
@@ -260,6 +260,8 @@ class GameWidget(BoxLayout):
                         if hasattr(enemy, "hp_label"):
                             self.game_area.remove_widget(enemy.hp_label)
                             del enemy.hp_label
+                        self.money += 100
+                        self.money_label.text = f"Money: {self.money}"
                     break
 
         for enemy in enemies_to_remove:
@@ -288,6 +290,7 @@ class GameWidget(BoxLayout):
                 if hasattr(enemy, "hp_label"):
                     self.game_area.remove_widget(enemy.hp_label)
                     del enemy.hp_label
+
 
     def update_animation(self, dt):
         for enemy in self.enemies:

@@ -111,6 +111,7 @@ class GameWidget(BoxLayout):
     def draw_grass_and_road(self):
         grass_texture = "Picture/grass.png"
         road_texture = "Picture/dirt.jpg"
+        wall_texture = "Picture/wall.png"
         tile_width = Window.width // 7
         tile_height = Window.height // 7
 
@@ -118,7 +119,7 @@ class GameWidget(BoxLayout):
             for j in range(12):
                 pos = (i * tile_width, j * tile_height)
                 if i == 0:
-                    texture = road_texture
+                    texture = wall_texture
                 else:
                     texture = grass_texture
                 with self.game_area.canvas:
@@ -151,7 +152,7 @@ class GameWidget(BoxLayout):
             self.money_label.text = f"Money: {self.money}"
 
     def spawn_enemy(self, dt):
-        enemy_pos_y = random.randrange(15) * (Window.height // 15)
+        enemy_pos_y = random.randrange(5) * (Window.height // 5)
         enemy = Image(
             source="Picture/s1.png",
             pos=(Window.width, enemy_pos_y),
@@ -162,7 +163,7 @@ class GameWidget(BoxLayout):
         self.enemies.append(enemy)
 
     def spawn_enemy1(self, dt):
-        enemy_pos_x = random.randrange(15) * (Window.width // 15)
+        enemy_pos_x = random.randrange(5) * (Window.width // 5)
         enemy = Image(
             source="Picture/enemy2.png",
             pos=(enemy_pos_x, Window.height),
@@ -178,6 +179,7 @@ class GameWidget(BoxLayout):
             enemy.x -= self.ENEMY_SPEED
             if enemy.x <= 0:
                 enemies_to_remove.append(enemy)
+                self.game_area.remove_widget(enemy.hp_label)
             for bullet in self.bullets:
                 if bullet.collide_widget(enemy):
                     self.bullets.remove(bullet)

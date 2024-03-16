@@ -130,7 +130,7 @@ class GameWidget(BoxLayout):
                 if tower.source == "Picture/archer_tower.png":
                     bullet_image = "Picture/arrow.png"
                 elif tower.source == "Picture/knight_Tower.png":
-                    bullet_image = "Picture/Bomb.png"
+                    bullet_image = "Picture/sword.png"
                 elif tower.source == "Picture/mage_Tower.png":
                     bullet_image = "Picture/magic_power.png"
                 else:
@@ -246,6 +246,10 @@ class GameWidget(BoxLayout):
 
             touch_pos_x, touch_pos_y = self.game_area.to_widget(*touch.pos)
 
+            for tower in self.towers:
+                if tower.collide_point(touch_pos_x, touch_pos_y):
+                    return True
+
             tower = TowerImage(
                 source=self.selected_tower, pos=(touch_pos_x - tower_width / 2, touch_pos_y - tower_height / 2),
                 size=(tower_width, tower_height)
@@ -256,6 +260,7 @@ class GameWidget(BoxLayout):
             self.selected_tower = None
             return True
         return super().on_touch_down(touch)
+
 
     def create_tower(self, touch_pos_x, touch_pos_y):
         tower_hp = self.TOWER_Hp[self.selected_tower]

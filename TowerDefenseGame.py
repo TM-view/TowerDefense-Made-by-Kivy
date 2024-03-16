@@ -92,6 +92,13 @@ class GameWidget(BoxLayout):
         "Picture/mage_Tower.png": 300,
     }
 
+    TOWER_SHOOT_INTERVAL = {
+        "Picture/archer_tower.png": 1,  
+        "Picture/knight_Tower.png":2,   
+        "Picture/mage_Tower.png": 3,     
+    }
+
+    tower_last_shot = {}
     WAVE_ENEMY_COUNTS = [10]
     current_wave = 0
     remaining_enemies = 0
@@ -175,22 +182,32 @@ class GameWidget(BoxLayout):
     def shoot(self, dt):
         for tower in self.towers:
             if tower:
-                if tower.source == "Picture/archer_tower.png":
-                    bullet_image = "Picture/arrow.png"
-                elif tower.source == "Picture/knight_Tower.png":
-                    bullet_image = "Picture/sword.png"
-                elif tower.source == "Picture/mage_Tower.png":
-                    bullet_image = "Picture/magic_power.png"
-                else:
-                    bullet_image = "Picture/Bullet.png"
+                if self.can_shoot(tower):
+                    self.shoot_bullet(tower)
+                    self.tower_last_shot[tower] = Clock.get_time()
 
-                bullet = Image(
-                    source=bullet_image,
-                    pos=(tower.x + tower.width, tower.y + tower.height / 2),
-                    size=(30, 30),
-                )
-                self.game_area.add_widget(bullet)
-                self.bullets.append(bullet)
+    def can_shoot(self, tower):
+        last_shot_time = self.tower_last_shot.get(tower, 0)
+        shoot_interval = self.TOWER_SHOOT_INTERVAL.get(tower.source, 1)
+        return Clock.get_time() - last_shot_time >= shoot_interval
+
+    def shoot_bullet(self, tower):
+        if tower.source == "Picture/archer_tower.png":
+            bullet_image = "Picture/arrow.png"
+        elif tower.source == "Picture/knight_Tower.png":
+            bullet_image = "Picture/sword.png"
+        elif tower.source == "Picture/mage_Tower.png":
+            bullet_image = "Picture/magic_power.png"
+        else:
+            bullet_image = "Picture/Bullet.png"
+
+        bullet = Image(
+            source=bullet_image,
+            pos=(tower.x + tower.width, tower.y + tower.height / 2),
+            size=(30, 30),
+        )
+        self.game_area.add_widget(bullet)
+        self.bullets.append(bullet)
 
     def add_tower(self, image_source):
         if self.money >= self.TOWER_PRICES.get(image_source, 0):

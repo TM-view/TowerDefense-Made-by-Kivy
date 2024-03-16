@@ -3,7 +3,7 @@ from kivy.app import App
 from kivy.uix.widget import Widget
 from kivy.core.window import Window
 from kivy.clock import Clock
-from kivy.graphics import Rectangle, Color  
+from kivy.graphics import Rectangle, Color
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.button import Button
@@ -14,31 +14,52 @@ import random
 
 Config.set("graphics", "fullscreen", "auto")
 
+
 class TowerImage(ButtonBehavior, AsyncImage):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
 
 class Menu(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "horizontal"
+        self.spacing = 20
 
     def add_menu_items(self):
-        tower_prices = GameWidget.TOWER_PRICES  
-        button1 = Button(size_hint_y=None, height=50, width=150, text=f"Tower\n${tower_prices['Picture/archer_tower.png']}")
-        button1.background_normal = "Picture/archer_tower.png"
+        tower_prices = GameWidget.TOWER_PRICES
+        button1 = Button(
+            size_hint_y=None,
+            size_hint_x=None,
+            height=150,
+            width=100,
+            background_normal="Picture/archer_tower.png",
+            text="Archer_Tower",
+        )
         button1.bind(
             on_press=lambda instance: self.on_button_press("Picture/archer_tower.png")
         )
 
-        button2 = Button(size_hint_y=None, height=50, width=150, text=f"Knight Tower\n${tower_prices['Picture/knight_Tower.png']}")
-        button2.background_normal = "Picture/knight_Tower.png"
+        button2 = Button(
+            size_hint_y=None,
+            size_hint_x=None,
+            height=150,
+            width=100,
+            background_normal="Picture/knight_Tower.png",
+            text="Knight_Tower",
+        )
         button2.bind(
             on_press=lambda instance: self.on_button_press("Picture/knight_Tower.png")
         )
 
-        button3 = Button(size_hint_y=None, height=50, width=150, text=f"Mage Tower\n${tower_prices['Picture/mage_Tower.png']}")
-        button3.background_normal = "Picture/mage_Tower.png"
+        button3 = Button(
+            size_hint_y=None,
+            size_hint_x=None,
+            height=150,
+            width=100,
+            background_normal="Picture/mage_Tower.png",
+            text="Mage_Tower",
+        )
         button3.bind(
             on_press=lambda instance: self.on_button_press("Picture/mage_Tower.png")
         )
@@ -51,6 +72,7 @@ class Menu(BoxLayout):
         print("Button pressed:", image_source)
         game_widget = App.get_running_app().root
         game_widget.add_tower(image_source)
+
 
 class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
@@ -91,13 +113,16 @@ class GameWidget(BoxLayout):
         self.bullets = []
         self.to_remove = []
         self.selected_tower = None
-        self.money = 1000  
 
-        self.money_label = Label(text=f"Money: {self.money}", size_hint_y=None, height=50)
+        self.money = 1000
+        self.money_label = Label(
+            text=f"$Money: {self.money}", size_hint_y=None, height=30, font_size=36
+        )
         self.add_widget(self.money_label)
 
         self.menu.size_hint = (None, None)
-        self.menu.size = (700, 8000)
+        self.menu.size = (500, 200)
+        self.menu.pos_hint = {"center_x": 0.5}
 
     def init_environment(self):
         self.draw_grass_and_road()
@@ -105,7 +130,6 @@ class GameWidget(BoxLayout):
 
     def schedule_tasks(self):
         Clock.schedule_interval(self.spawn_enemy, self.SPAWN_INTERVAL)
-        Clock.schedule_interval(self.spawn_enemy1, 3)
         Clock.schedule_interval(self.update_enemies, 1 / 60)
         Clock.schedule_interval(self.shoot, 1)
         Clock.schedule_interval(self.move_bullets, 1 / 60)
@@ -114,14 +138,17 @@ class GameWidget(BoxLayout):
     def draw_grass_and_road(self):
         grass_texture = "Picture/grass.png"
         road_texture = "Picture/dirt.jpg"
+        wall_texture = "Picture/wall.png"
         tile_width = Window.width // 7
-        tile_height = Window.height // 7
+        tile_height = Window.height // 8
 
-        for i in range(15):
-            for j in range(12):
+        for i in range(14):
+            for j in range(14):
                 pos = (i * tile_width, j * tile_height)
-                if i == 0:
+                if j == 0 :
                     texture = road_texture
+                elif i == 0 :
+                    texture = wall_texture
                 else:
                     texture = grass_texture
                 with self.game_area.canvas:
@@ -133,7 +160,7 @@ class GameWidget(BoxLayout):
                 if tower.source == "Picture/archer_tower.png":
                     bullet_image = "Picture/arrow.png"
                 elif tower.source == "Picture/knight_Tower.png":
-                    bullet_image = "Picture/Bomb.png"
+                    bullet_image = "Picture/sword.png"
                 elif tower.source == "Picture/mage_Tower.png":
                     bullet_image = "Picture/magic_power.png"
                 else:
@@ -154,24 +181,13 @@ class GameWidget(BoxLayout):
             self.money_label.text = f"Money: {self.money}"
 
     def spawn_enemy(self, dt):
-        enemy_pos_y = random.randrange(15) * (Window.height // 15)
+        enemy_pos_y = random.randrange(1, 4) * (Window.height // 5)
         enemy = Image(
             source="Picture/s1.png",
             pos=(Window.width, enemy_pos_y),
             size=self.ENEMY_SIZE,
         )
-        enemy.hp = 50  
-        self.game_area.add_widget(enemy)
-        self.enemies.append(enemy)
-
-    def spawn_enemy1(self, dt):
-        enemy_pos_x = random.randrange(15) * (Window.width // 15)
-        enemy = Image(
-            source="Picture/enemy2.png",
-            pos=(enemy_pos_x, Window.height),
-            size=self.ENEMY_SIZE,
-        )
-        enemy.hp = 50  
+        enemy.hp = 50
         self.game_area.add_widget(enemy)
         self.enemies.append(enemy)
 
@@ -181,14 +197,18 @@ class GameWidget(BoxLayout):
             enemy.x -= self.ENEMY_SPEED
             if enemy.x <= 0:
                 enemies_to_remove.append(enemy)
+                if hasattr(enemy, "hp_label"):
+                    self.game_area.remove_widget(enemy.hp_label)
+                    del enemy.hp_label
+
             for bullet in self.bullets:
                 if bullet.collide_widget(enemy):
                     self.bullets.remove(bullet)
                     self.game_area.remove_widget(bullet)
-                    enemy.hp -= 1  
+                    enemy.hp -= 1
                     if enemy.hp <= 0:
                         enemies_to_remove.append(enemy)
-                        if hasattr(enemy, 'hp_label'):
+                        if hasattr(enemy, "hp_label"):
                             self.game_area.remove_widget(enemy.hp_label)
                             del enemy.hp_label
                     break
@@ -202,21 +222,21 @@ class GameWidget(BoxLayout):
                 label_x = enemy.x + (enemy.width - 50) / 2
                 label_y = enemy.y - 30
 
-                if not hasattr(enemy, 'hp_label'):
+                if not hasattr(enemy, "hp_label"):
                     enemy.hp_label = Label(
                         text=f"HP: {enemy.hp}",
                         pos=(label_x, label_y),
                         size=(50, 20),
                         color=(1, 0, 0, 1),
                         font_size=12,
-                        bold=True
+                        bold=True,
                     )
                     self.game_area.add_widget(enemy.hp_label)
                 else:
                     enemy.hp_label.pos = (label_x, label_y)
                     enemy.hp_label.text = f"HP: {enemy.hp}"
             else:
-                if hasattr(enemy, 'hp_label'):
+                if hasattr(enemy, "hp_label"):
                     self.game_area.remove_widget(enemy.hp_label)
                     del enemy.hp_label
 
@@ -249,23 +269,42 @@ class GameWidget(BoxLayout):
 
             touch_pos_x, touch_pos_y = self.game_area.to_widget(*touch.pos)
 
+            for tower in self.towers:
+                if tower.collide_point(touch_pos_x, touch_pos_y):
+                    return True
+
             tower = TowerImage(
-                source=self.selected_tower, pos=(touch_pos_x - tower_width / 2, touch_pos_y - tower_height / 2),
-                size=(tower_width, tower_height)
+                source=self.selected_tower,
+                pos=(touch_pos_x - tower_width / 2, touch_pos_y - tower_height / 2),
+                size=(tower_width, tower_height),
             )
             self.game_area.add_widget(tower)
             self.towers.append(tower)
-            self.create_tower(touch_pos_x, touch_pos_y)  
+            self.create_tower(touch_pos_x, touch_pos_y)
             self.selected_tower = None
             return True
         return super().on_touch_down(touch)
 
     def create_tower(self, touch_pos_x, touch_pos_y):
         tower_hp = self.TOWER_Hp[self.selected_tower]
-        hp_label = Label(text=f"HP: {tower_hp}", pos=(touch_pos_x, touch_pos_y - 30), size=(50, 20), color=(1, 1, 1, 1), font_size=12, bold=True)
-        self.game_area.add_widget(hp_label)  
-        
-        tower_name_label = Label(text=self.selected_tower.split("/")[-1].split(".")[0], pos=(touch_pos_x, touch_pos_y - 50), size=(150, 20), color=(1, 1, 1, 1), font_size=12, bold=True)
+        hp_label = Label(
+            text=f"HP: {tower_hp}",
+            pos=(touch_pos_x, touch_pos_y - 30),
+            size=(50, 20),
+            color=(1, 1, 1, 1),
+            font_size=12,
+            bold=True,
+        )
+        self.game_area.add_widget(hp_label)
+
+        tower_name_label = Label(
+            text=self.selected_tower.split("/")[-1].split(".")[0],
+            pos=(touch_pos_x, touch_pos_y - 50),
+            size=(150, 20),
+            color=(1, 1, 1, 1),
+            font_size=12,
+            bold=True,
+        )
         self.game_area.add_widget(tower_name_label)
 
         upgrade_button = Button(text="Upgrade", pos=(touch_pos_x, touch_pos_y - 70), size=(100, 30))
@@ -284,8 +323,8 @@ class GameWidget(BoxLayout):
 
 class MyApp(App):
     def build(self):
-        game = GameWidget()
-        return game
+        Window.fullscreen = "auto"
+        return GameWidget()
 
 
 if __name__ == "__main__":

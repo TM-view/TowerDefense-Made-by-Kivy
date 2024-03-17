@@ -297,8 +297,8 @@ class GameWidget(BoxLayout):
     def add_tower(self, image_source):
         if self.money >= self.TOWER_PRICES.get(image_source, 0):
             self.selected_tower = image_source
-            #ป้อมอันไหน
-            print(self.selected_tower)
+            # ป้อมอันไหน
+            # print(self.selected_tower)
             # self.money -= self.TOWER_PRICES.get(image_source, 0)
             # self.money_label.text = f"Money: {self.money}"
 
@@ -490,6 +490,15 @@ class GameWidget(BoxLayout):
                 self.game_area.remove_widget(item)
         self.to_remove.clear()
 
+    def find_images_at_position(self, x, y):
+        images_at_position = []
+        for child in self.game_area.children:
+            if isinstance(child, Image):
+                if child.collide_point(x, y):
+                    images_at_position.append(child.source)
+                    print(images_at_position)
+        return images_at_position
+
     def on_touch_down(self, touch):
         if self.selected_tower:
             tower_height = 150
@@ -498,8 +507,9 @@ class GameWidget(BoxLayout):
 
             for existing_tower in self.towers:
                 if existing_tower.collide_point(touch_pos_x, touch_pos_y):
+                    self.find_images_at_position(touch_pos_x,touch_pos_y)
                     return True
-
+                
             for child in self.game_area.children:
                 if (
                     isinstance(child, Image)
@@ -516,18 +526,10 @@ class GameWidget(BoxLayout):
                         )
                         if tower.source == "Picture/archer_tower1.png":
                             tower.hp = 70
-                            self.money -= self.TOWER_PRICES.get(self.selected_tower, 0)
-                            self.money_label.text = f"Money: {self.money}"
-
                         if tower.source == "Picture/knight_tower1.png":
                             tower.hp = 100
-                            self.money -= self.TOWER_PRICES.get(self.selected_tower, 0)
-                            self.money_label.text = f"Money: {self.money}"
-
                         if tower.source == "Picture/mage_tower1.png":
                             tower.hp = 50
-                            self.money -= self.TOWER_PRICES.get(self.selected_tower, 0)
-                            self.money_label.text = f"Money: {self.money}"
 
                         self.game_area.add_widget(tower)
                         self.towers.append(tower)

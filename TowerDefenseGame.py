@@ -69,13 +69,12 @@ class Menu(BoxLayout):
         self.add_widget(button3)
 
     def on_button_press(self, image_source):
-        print("Button pressed:", image_source)
         game_widget = App.get_running_app().root
         game_widget.add_tower(image_source)
 
 
 class GameWidget(BoxLayout):
-    ENEMY_SIZE = (100, 100)
+    ENEMY_SIZE = (90, 90)
     ENEMY_SPEED = 1
     SPAWN_INTERVAL = 3
     BULLET_SPEED = 5
@@ -87,9 +86,9 @@ class GameWidget(BoxLayout):
     }
 
     TOWER_SHOOT_INTERVAL = {
-        "Picture/archer_tower.png": 1,  
-        "Picture/knight_tower.png":2,   
-        "Picture/mage_tower.png": 3,     
+        "Picture/archer_tower.png": 1,
+        "Picture/knight_tower.png": 2,
+        "Picture/mage_tower.png": 3,
     }
 
     tower_last_shot = {}
@@ -123,18 +122,12 @@ class GameWidget(BoxLayout):
         self.add_widget(self.money_label)
 
         self.remaining_enemies_label = Label(
-            text="Remaining Enemies: 0",
-            size_hint_y=None,
-            height=30,
-            font_size=20
+            text="Remaining Enemies: 0", size_hint_y=None, height=30, font_size=20
         )
         self.add_widget(self.remaining_enemies_label)
 
         self.current_wave_label = Label(
-            text="Wave: 1",
-            size_hint_y=None,
-            height=30,
-            font_size=20
+            text="Wave: 1", size_hint_y=None, height=30, font_size=20
         )
         self.add_widget(self.current_wave_label)
 
@@ -142,22 +135,38 @@ class GameWidget(BoxLayout):
         self.menu.size = (500, 200)
         self.menu.pos_hint = {"center_x": 0.5}
 
-
     def init_environment(self):
         self.draw_grass_and_road()
         self.enemies = []
+        self.add_images()
+
 
     def schedule_tasks(self):
         Clock.schedule_interval(self.spawn_enemy, self.SPAWN_INTERVAL)
         Clock.schedule_interval(self.update_enemies, 1 / 60)
-        Clock.schedule_interval(self.update_towers, 1/60)
+        Clock.schedule_interval(self.update_towers, 1 / 60)
         Clock.schedule_interval(self.shoot, 1)
         Clock.schedule_interval(self.move_bullets, 1 / 60)
         Clock.schedule_interval(self.update_animation, 1 / 6)
 
+    def add_images(self):
+        image_width = 180
+        image_height = 160
+        col_spacing = 30
+        row_spacing = 10
+        start_x = 180
+        start_y = 270
+
+        for row in range(5):
+            for col in range(5):
+                pos_x = start_x + col * (image_width + col_spacing)
+                pos_y = start_y + row * (image_height + row_spacing)
+                image = Image(source="path/to/your/image.png", size=(15, 15),
+                            pos=(pos_x, pos_y))
+                self.game_area.add_widget(image)
+
     def draw_grass_and_road(self):
         grass_texture = "Picture/grass.png"
-        road_texture = "Picture/dirt.jpg"
         wall_texture = "Picture/wall.png"
         tile_width = Window.width // 7
         tile_height = Window.height // 8.2
@@ -167,7 +176,7 @@ class GameWidget(BoxLayout):
                 pos = (i * tile_width, j * tile_height)
                 if j == 0 or j == 1:
                     continue
-                elif i == 0 :
+                elif i == 0:
                     texture = wall_texture
                 else:
                     texture = grass_texture
@@ -177,15 +186,6 @@ class GameWidget(BoxLayout):
     def shoot(self, dt):
         for tower in self.towers:
             if tower:
-                if tower.source == "Picture/archer_tower.png":
-                    bullet_image = "Picture/arrow.png"
-                elif tower.source == "Picture/knight_tower.png":
-                    bullet_image = "Picture/sword.png"
-                elif tower.source == "Picture/mage_tower.png":
-                    bullet_image = "Picture/magic_power.png"
-                else:
-                    bullet_image = "Picture/Bullet.png"
-                    
                 if self.can_shoot(tower):
                     self.shoot_bullet(tower)
                     self.tower_last_shot[tower] = Clock.get_time()
@@ -241,9 +241,10 @@ class GameWidget(BoxLayout):
             self.remaining_enemies -= 1
             self.update_remaining_enemies_label()
 
-
     def update_remaining_enemies_label(self):
-        self.remaining_enemies_label.text = f"Remaining Enemies: {self.remaining_enemies_in_wave()}"
+        self.remaining_enemies_label.text = (
+            f"Remaining Enemies: {self.remaining_enemies_in_wave()}"
+        )
 
     def update_enemies(self, dt):
         enemies_to_remove = []
@@ -254,7 +255,7 @@ class GameWidget(BoxLayout):
                 if hasattr(enemy, "hp_label"):
                     self.game_area.remove_widget(enemy.hp_label)
                     del enemy.hp_label
-                self.remove_enemy_attack(enemy)  
+                self.remove_enemy_attack(enemy)
                 continue
 
             if self.check_enemy_in_front_of_tower(enemy):
@@ -294,18 +295,18 @@ class GameWidget(BoxLayout):
                     )
                     self.game_area.add_widget(enemy.hp_label)
                 else:
-                    enemy.hp_label.pos = (label_x+20, label_y)
+                    enemy.hp_label.pos = (label_x + 20, label_y)
                     enemy.hp_label.text = f"HP: {enemy.hp}"
             else:
                 if hasattr(enemy, "hp_label"):
                     self.game_area.remove_widget(enemy.hp_label)
                     del enemy.hp_label
-    
-    def update_towers(self, dt) :
+
+    def update_towers(self, dt):
         for tower in self.towers:
             if tower.hp > 0:
                 label_x = tower.x + (tower.width - 50) / 2
-                label_y = tower.y - 30
+                label_y = tower.y 
 
                 if not hasattr(tower, "hp_label"):
                     tower.hp_label = Label(
@@ -318,7 +319,7 @@ class GameWidget(BoxLayout):
                     )
                     self.game_area.add_widget(tower.hp_label)
                 else:
-                    tower.hp_label.pos = (label_x, label_y+tower.height)
+                    tower.hp_label.pos = (label_x, label_y + tower.height)
                     tower.hp_label.text = f"HP: {tower.hp}"
             else:
                 if hasattr(tower, "hp_label"):
@@ -327,7 +328,10 @@ class GameWidget(BoxLayout):
 
     def check_enemy_in_front_of_tower(self, enemy):
         for tower in self.towers:
-            if enemy.x <= tower.x + tower.width and tower.y <= enemy.y <= tower.y + tower.height:
+            if 30 > enemy.x - tower.x - tower.width / 2 < 40:
+                # print(enemy.x - tower.x - tower.width/2)
+                # print(enemy.y,tower.y+tower.height/3)
+
                 if not hasattr(enemy, "last_attack_time"):
                     enemy.last_attack_time = 0
                 current_time = Clock.get_time()
@@ -345,7 +349,6 @@ class GameWidget(BoxLayout):
     def damage_tower(self, tower, enemy):
         if tower in self.towers:
             tower.hp -= enemy.atk
-            print(tower.hp)
             if tower.hp <= 0:
                 self.remove_tower(tower)
                 self.remove_enemy_attack(enemy)
@@ -371,8 +374,6 @@ class GameWidget(BoxLayout):
                 self.game_area.remove_widget(enemy.hp_label)
                 del enemy.hp_label
 
-
-
     def update_animation(self, dt):
         for enemy in self.enemies:
             current_pose = int(enemy.source[-5])
@@ -397,11 +398,12 @@ class GameWidget(BoxLayout):
 
     def on_touch_down(self, touch):
         if self.selected_tower:
-            tower_width = Window.width // 5
-            tower_height = Window.height // 5
-
+            tower_height = 150 ; tower_width = 100
             touch_pos_x, touch_pos_y = self.game_area.to_widget(*touch.pos)
 
+            print(int(touch_pos_y))
+            # print(touch_pos_y % 250)
+        
             for tower in self.towers:
                 if tower.collide_point(touch_pos_x, touch_pos_y):
                     return True
@@ -411,15 +413,16 @@ class GameWidget(BoxLayout):
                 pos=(touch_pos_x - tower_width / 2, touch_pos_y - tower_height / 2),
                 size=(tower_width, tower_height),
             )
-            if tower.source == 'Picture/archer_tower.png' :
-                tower.hp = 70 
-            if tower.source == "Picture/knight_tower.png" :
+            if tower.source == "Picture/archer_tower.png":
+                tower.hp = 70
+            if tower.source == "Picture/knight_tower.png":
                 tower.hp = 100
-            if tower.source == 'Picture/mage_tower.png' :
+            if tower.source == "Picture/mage_tower.png":
                 tower.hp = 50
 
             self.game_area.add_widget(tower)
             self.towers.append(tower)
+
             self.selected_tower = None
             return True
         return super().on_touch_down(touch)
@@ -432,6 +435,7 @@ class MyApp(App):
     def build(self):
         Window.fullscreen = "auto"
         game_widget = GameWidget()
+        game_widget.add_images()
         return game_widget
 
 

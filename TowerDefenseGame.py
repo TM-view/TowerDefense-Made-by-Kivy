@@ -106,7 +106,6 @@ class GameWidget(BoxLayout):
         self.game_area = Widget()
         self.add_widget(self.game_area)
         self.init_environment()
-        self.draw_truck()
         self.schedule_tasks()
         self.keys_down = set()
 
@@ -143,6 +142,7 @@ class GameWidget(BoxLayout):
         self.draw_grass_and_road()
         self.enemies = []
         self.add_images()
+        self.draw_truck()
 
     def schedule_tasks(self):
         Clock.schedule_interval(self.spawn_enemy, self.SPAWN_INTERVAL)
@@ -182,7 +182,7 @@ class GameWidget(BoxLayout):
                 truck = Image(
                     source="Picture/truck.png", size=(150, 150), pos=(pos_x, pos_y)
                 )
-                self.game_area.add_widget(truck, index=0)
+                self.game_area.add_widget(truck)
 
     def move_truck(self):
         truck = None
@@ -191,8 +191,6 @@ class GameWidget(BoxLayout):
                 truck = child
                 break
 
-        if truck:
-            truck.x += 5
             if truck.x > Window.width:
                 self.game_area.remove_widget(truck)
 
@@ -518,7 +516,6 @@ class MyApp(App):
     def build(self):
         Window.fullscreen = "auto"
         game_widget = GameWidget()
-        game_widget.add_images()
         return game_widget
 
 

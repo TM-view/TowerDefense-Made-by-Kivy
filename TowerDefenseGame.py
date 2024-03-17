@@ -5,6 +5,7 @@ from kivy.core.window import Window
 from kivy.clock import Clock
 from kivy.graphics import Rectangle, Color
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.image import Image
 from kivy.uix.button import Button
 from kivy.uix.behaviors import ButtonBehavior
@@ -14,7 +15,6 @@ from kivy.uix.label import Label
 import random
 
 Config.set("graphics", "fullscreen", "auto")
-
 
 class TowerImage(ButtonBehavior, AsyncImage):
     def __init__(self, **kwargs):
@@ -26,6 +26,9 @@ class Menu(BoxLayout):
         super().__init__(**kwargs)
         self.orientation = "horizontal"
         self.spacing = 40
+        self.size_hint_x = None
+        self.width = 500
+        self.pos_hint = {"left": 1, "center_y": 0.5}
 
     def add_menu_items(self):
         tower_prices = GameWidget.TOWER_PRICES
@@ -72,9 +75,9 @@ class Menu(BoxLayout):
     def on_button_press(self, image_source):
         game_widget = App.get_running_app().root
         game_widget.add_tower(image_source)
+    
 
-
-class GameWidget(BoxLayout):
+class GameWidget(FloatLayout):
     ENEMY_SIZE = (90, 90)
     SPAWN_INTERVAL = 3
     BULLET_SPEED = 5
@@ -109,9 +112,7 @@ class GameWidget(BoxLayout):
         self.schedule_tasks()
         self.keys_down = set()
 
-        self.menu = Menu()
-        self.add_widget(self.menu)
-        self.menu.add_menu_items()
+
 
         self.towers = []
         self.bullets = []
@@ -119,25 +120,48 @@ class GameWidget(BoxLayout):
         self.selected_tower = None
 
         self.money = 5000
+ ######################################################################################################################## 
+               
         self.money_label = Label(
-            text=f"$Money: {self.money}", size_hint_y=None, height=30, font_size=36
+            text=f"$Money: {self.money}", size_hint_y=None, height=2100, font_size=36
         )
         self.add_widget(self.money_label)
 
         self.remaining_enemies_label = Label(
-            text="Remaining Enemies: 0", size_hint_y=None, height=30, font_size=20
+            text="Remaining Enemies: 0", size_hint_y=None, height=2000, font_size=20
         )
         self.add_widget(self.remaining_enemies_label)
 
         self.current_wave_label = Label(
-            text="Wave: 1", size_hint_y=None, height=30, font_size=20
+            text="Wave: 1", size_hint_y=None, height=1900, font_size=20
         )
         self.add_widget(self.current_wave_label)
 
+        self.menu = Menu()
+        self.add_widget(self.menu)
+        self.menu.add_menu_items()
+
+######################################################################################################################## 
+
+        self.money_label.size_hint_x = None
+        self.money_label.width = 300
+        self.money_label.pos_hint = {"right": 0.98 }
+
+        self.current_wave_label.size_hint_x = None
+        self.current_wave_label.width = 300
+        self.current_wave_label.pos_hint = {"right":0.98}
+
+        self.remaining_enemies_label.size_hint_x = None
+        self.remaining_enemies_label.width = 300
+        self.remaining_enemies_label.pos_hint = {"right": 0.98}
+
         self.menu.size_hint = (None, None)
         self.menu.size = (500, 200)
-        self.menu.pos_hint = {"center_x": 0.5}
+        self.menu.pos_hint = {"left": 0.5}
 
+
+
+########################################################################################################################        
     def init_environment(self):
         self.draw_grass_and_road()
         self.enemies = []

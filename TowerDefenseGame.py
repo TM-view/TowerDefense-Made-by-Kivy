@@ -328,9 +328,9 @@ class GameWidget(BoxLayout):
 
     def check_enemy_in_front_of_tower(self, enemy):
         for tower in self.towers:
-            if 30 > enemy.x - tower.x - tower.width / 2 < 40:
-                # print(enemy.x - tower.x - tower.width/2)
-                # print(enemy.y,tower.y+tower.height/3)
+            if 30 > enemy.x - tower.x - tower.width / 2 < 40 and( 56 > tower.y+tower.height/3 - enemy.y > 14)  :
+
+                print(tower.y+tower.height/3-enemy.y)
 
                 if not hasattr(enemy, "last_attack_time"):
                     enemy.last_attack_time = 0

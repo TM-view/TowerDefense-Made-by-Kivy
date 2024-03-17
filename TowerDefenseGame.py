@@ -297,8 +297,10 @@ class GameWidget(BoxLayout):
     def add_tower(self, image_source):
         if self.money >= self.TOWER_PRICES.get(image_source, 0):
             self.selected_tower = image_source
-            self.money -= self.TOWER_PRICES.get(image_source, 0)
-            self.money_label.text = f"Money: {self.money}"
+            #ป้อมอันไหน
+            print(self.selected_tower)
+            # self.money -= self.TOWER_PRICES.get(image_source, 0)
+            # self.money_label.text = f"Money: {self.money}"
 
     def spawn_enemy(self, dt):
         if self.remaining_enemies == 0:
@@ -514,10 +516,18 @@ class GameWidget(BoxLayout):
                         )
                         if tower.source == "Picture/archer_tower1.png":
                             tower.hp = 70
+                            self.money -= self.TOWER_PRICES.get(self.selected_tower, 0)
+                            self.money_label.text = f"Money: {self.money}"
+
                         if tower.source == "Picture/knight_tower1.png":
                             tower.hp = 100
+                            self.money -= self.TOWER_PRICES.get(self.selected_tower, 0)
+                            self.money_label.text = f"Money: {self.money}"
+
                         if tower.source == "Picture/mage_tower1.png":
                             tower.hp = 50
+                            self.money -= self.TOWER_PRICES.get(self.selected_tower, 0)
+                            self.money_label.text = f"Money: {self.money}"
 
                         self.game_area.add_widget(tower)
                         self.towers.append(tower)

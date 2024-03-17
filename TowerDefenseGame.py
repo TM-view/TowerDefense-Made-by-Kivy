@@ -563,6 +563,36 @@ class GameWidget(FloatLayout):
 
     def remaining_enemies_in_wave(self):
         return self.remaining_enemies
+    
+    def upgrade_tower(self):
+        if self.selected_tower:
+            print("s")
+            price = self.TOWER_PRICES.get(self.selected_tower, 0)
+            if self.money >= price * 2:
+                print("s1")
+                for tower in self.towers:
+                    print("s2")
+                    if tower.source == self.selected_tower:
+                        print("s3")
+                        self.money -= price * 2
+                        self.money_label.text = f"Money: {self.money}"
+                        tower.hp += 50
+                        if hasattr(tower, "hp_label"):
+                            tower.hp_label.text = f"HP: {tower.hp}"
+                        if tower.source == "Picture/archer_tower.png":
+                            if tower.hp >= 150:
+                                tower.source = "Picture/archer_tower_level2.png"
+                                print("1")
+                        elif tower.source == "Picture/knight_tower.png":
+                            if tower.hp >= 200:
+                                tower.source = "Picture/knight_tower_level2.png"
+                                print("2")
+                        elif tower.source == "Picture/mage_tower.png":
+                            if tower.hp >= 300:
+                                tower.source = "Picture/mage_tower_level2.png"
+                                print("3")
+
+                        break
 
 
 class MyApp(App):

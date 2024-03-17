@@ -115,7 +115,7 @@ class GameWidget(BoxLayout):
         self.to_remove = []
         self.selected_tower = None
 
-        self.money = 500
+        self.money = 5000
         self.money_label = Label(
             text=f"$Money: {self.money}", size_hint_y=None, height=30, font_size=36
         )
@@ -232,6 +232,9 @@ class GameWidget(BoxLayout):
                 self.remaining_enemies = self.WAVE_ENEMY_COUNTS[self.current_wave - 1]
                 self.WAVE_ENEMY_COUNTS.append(self.WAVE_ENEMY_COUNTS[-1] + 10)
                 self.current_wave_label.text = f"Wave: {self.current_wave}"
+                self.SPAWN_INTERVAL -= 0.5
+                # print("yes")
+                # print("value:",self.SPAWN_INTERVAL)
 
         if self.remaining_enemies > 0:
             enemy_pos_y = random.randrange(1, 6) * (Window.height // 6)
@@ -336,9 +339,6 @@ class GameWidget(BoxLayout):
     def check_enemy_in_front_of_tower(self, enemy):
         for tower in self.towers:
             if 30 > enemy.x - tower.x - tower.width / 2 < 40:
-                # print(enemy.x - tower.x - tower.width/2)
-                # print(enemy.y,tower.y+tower.height/3)
-
                 if not hasattr(enemy, "last_attack_time"):
                     enemy.last_attack_time = 0
                 current_time = Clock.get_time()
@@ -434,14 +434,12 @@ class GameWidget(BoxLayout):
     def remaining_enemies_in_wave(self):
         return self.remaining_enemies
 
-
 class MyApp(App):
     def build(self):
-        Window.fullscreen = "auto"
+        # Window.fullscreen = "auto"
         game_widget = GameWidget()
         game_widget.add_images()
         return game_widget
-
 
 if __name__ == "__main__":
     MyApp().run()

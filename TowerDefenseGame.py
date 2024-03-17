@@ -198,20 +198,26 @@ class GameWidget(BoxLayout):
     def shoot_bullet(self, tower):
         if tower.source == "Picture/archer_tower.png":
             bullet_image = "Picture/arrow.png"
+            bullet_damage = 1  
         elif tower.source == "Picture/knight_tower.png":
             bullet_image = "Picture/sword.png"
+            bullet_damage = 2 
         elif tower.source == "Picture/mage_tower.png":
             bullet_image = "Picture/magic_power.png"
+            bullet_damage = 3  
         else:
             bullet_image = "Picture/Bullet.png"
+            bullet_damage = 1  
 
         bullet = Image(
             source=bullet_image,
             pos=(tower.x + tower.width, tower.y + tower.height / 2),
             size=(30, 30),
         )
+        bullet.damage = bullet_damage 
         self.game_area.add_widget(bullet)
         self.bullets.append(bullet)
+
 
     def add_tower(self, image_source):
         if self.money >= self.TOWER_PRICES.get(image_source, 0):
@@ -265,7 +271,7 @@ class GameWidget(BoxLayout):
                 if bullet.collide_widget(enemy):
                     self.bullets.remove(bullet)
                     self.game_area.remove_widget(bullet)
-                    enemy.hp -= 1
+                    enemy.hp -= bullet.damage  
                     if enemy.hp <= 0:
                         enemies_to_remove.append(enemy)
                         if hasattr(enemy, "hp_label"):
@@ -274,6 +280,7 @@ class GameWidget(BoxLayout):
                         self.money += 100
                         self.money_label.text = f"Money: {self.money}"
                     break
+
 
         for enemy in enemies_to_remove:
             self.enemies.remove(enemy)

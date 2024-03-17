@@ -75,7 +75,6 @@ class Menu(BoxLayout):
 
 class GameWidget(BoxLayout):
     ENEMY_SIZE = (90, 90)
-    ENEMY_SPEED = 1
     SPAWN_INTERVAL = 3
     BULLET_SPEED = 5
 
@@ -199,11 +198,11 @@ class GameWidget(BoxLayout):
         if tower.source == "Picture/archer_tower.png":
             bullet_image = "Picture/arrow.png"
             bullet_damage = 1
-            bullet_distance = 500
+            bullet_distance = 1000
         elif tower.source == "Picture/knight_tower.png":
             bullet_image = "Picture/sword.png"
             bullet_damage = 2
-            bullet_distance = 3000  
+            bullet_distance = 300  
         elif tower.source == "Picture/mage_tower.png":
             bullet_image = "Picture/magic_power.png"
             bullet_damage = 3
@@ -248,7 +247,8 @@ class GameWidget(BoxLayout):
                 size=self.ENEMY_SIZE,
             )
             enemy.hp = 10
-            enemy.atk = 0.5
+            enemy.atk = 5
+            enemy.move_speed = 1
             self.game_area.add_widget(enemy)
             self.enemies.append(enemy)
             self.remaining_enemies -= 1
@@ -262,7 +262,7 @@ class GameWidget(BoxLayout):
     def update_enemies(self, dt):
         enemies_to_remove = []
         for enemy in self.enemies:
-            enemy.x -= self.ENEMY_SPEED
+            enemy.x -= enemy.move_speed
             if enemy.x <= 0:
                 enemies_to_remove.append(enemy)
                 if hasattr(enemy, "hp_label"):
@@ -272,8 +272,11 @@ class GameWidget(BoxLayout):
                 continue
 
             if self.check_enemy_in_front_of_tower(enemy):
+                enemy.move_speed = 0
                 continue
-
+            else : 
+                enemy.move_speed = 1
+                
             for bullet in self.bullets:
                 if bullet.collide_widget(enemy):
                     self.bullets.remove(bullet)
@@ -342,10 +345,7 @@ class GameWidget(BoxLayout):
 
     def check_enemy_in_front_of_tower(self, enemy):
         for tower in self.towers:
-            if 30 > enemy.x - tower.x - tower.width / 2 < 40 and( 56 > tower.y+tower.height/3 - enemy.y > 14)  :
-
-                print(tower.y+tower.height/3-enemy.y)
-
+            if 40 > enemy.x - tower.x - tower.width / 2 > 30 and( 56 > tower.y+tower.height/3 - enemy.y > 14):
                 if not hasattr(enemy, "last_attack_time"):
                     enemy.last_attack_time = 0
                 current_time = Clock.get_time()
@@ -354,7 +354,7 @@ class GameWidget(BoxLayout):
                     enemy.last_attack_time = current_time
                 enemy.velocity = (0, 0)
                 return True
-        enemy.velocity = (-self.ENEMY_SPEED, 0)
+        enemy.velocity = (-enemy.move_speed, 0)
         return False
 
     def attack_tower(self, enemy, tower):
@@ -444,7 +444,7 @@ class GameWidget(BoxLayout):
 
 class MyApp(App):
     def build(self):
-        # Window.fullscreen = "auto"
+        Window.fullscreen = "auto"
         game_widget = GameWidget()
         game_widget.add_images()
         return game_widget

@@ -270,7 +270,8 @@ class GameWidget(BoxLayout):
             size=(30, 30),
         )
         bullet.damage = bullet_damage
-        bullet.distance = bullet_distance
+        bullet.distance = bullet_distance  
+        bullet.init_pos = (tower.x, tower.y)
         self.game_area.add_widget(bullet)
         self.bullets.append(bullet)
 
@@ -459,16 +460,15 @@ class GameWidget(BoxLayout):
     def move_bullets(self, dt):
         for bullet in self.bullets:
             bullet.x += self.BULLET_SPEED
-            # if bullet.x > Window.width:
-            if bullet.x > bullet.distance:
-                self.to_remove.append(bullet)
+            if bullet.x > bullet.distance + bullet.init_pos[0]:
+                self.to_remove.append(bullet)  
 
         for item in self.to_remove:
             if item in self.bullets:
                 self.bullets.remove(item)
                 self.game_area.remove_widget(item)
-
         self.to_remove.clear()
+
 
     def on_touch_down(self, touch):
         if self.selected_tower:

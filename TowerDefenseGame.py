@@ -12,6 +12,7 @@ from kivy.uix.behaviors import ButtonBehavior
 from kivy.properties import ObjectProperty
 from kivy.uix.image import AsyncImage
 from kivy.uix.label import Label
+from kivy.uix.popup import Popup
 import random
 
 Config.set("graphics", "fullscreen", "auto")
@@ -38,7 +39,7 @@ class Menu(BoxLayout):
             height=150,
             width=100,
             background_normal="Picture/archer_tower1.png",
-            text="Archer_Tower",
+            text="130",
         )
         button1.bind(
             on_press=lambda instance: self.on_button_press("Picture/archer_tower1.png")
@@ -50,7 +51,7 @@ class Menu(BoxLayout):
             height=150,
             width=100,
             background_normal="Picture/knight_tower1.png",
-            text="Knight_Tower",
+            text="50",
         )
         button2.bind(
             on_press=lambda instance: self.on_button_press("Picture/knight_tower1.png")
@@ -62,15 +63,28 @@ class Menu(BoxLayout):
             height=150,
             width=100,
             background_normal="Picture/mage_tower1.png",
-            text="Mage_Tower",
+            text="250",
         )
         button3.bind(
             on_press=lambda instance: self.on_button_press("Picture/mage_tower1.png")
         )
 
+        button4 = Button(
+            size_hint_y=None,
+            size_hint_x=None,
+            height=150,
+            width=100,
+            background_normal="Picture/archer_tower2.png",
+            text="260",
+        )
+        button4.bind(
+            on_press=lambda instance: self.on_button_press("Picture/archer_tower2.png")
+        )
+
         self.add_widget(button1)
         self.add_widget(button2)
         self.add_widget(button3)
+        self.add_widget(button4)
 
     def on_button_press(self, image_source):
         game_widget = App.get_running_app().root
@@ -357,7 +371,7 @@ class GameWidget(FloatLayout):
                 enemy.move_speed = 0
                 continue
             else:
-                enemy.move_speed = 5
+                enemy.move_speed = 1
 
             if self.check_truck_collision(enemy):
                 continue
@@ -506,6 +520,10 @@ class GameWidget(FloatLayout):
             tower_width = 100
             touch_pos_x, touch_pos_y = self.game_area.to_widget(*touch.pos)
 
+            for existing_tower in self.towers:
+                if existing_tower.collide_point(touch_pos_x, touch_pos_y):
+                    return True
+
             for child in self.game_area.children:
                 if (
                     isinstance(child, Image)
@@ -542,7 +560,6 @@ class GameWidget(FloatLayout):
                         return True
         return super().on_touch_down(touch)
 
-    
 
     def remaining_enemies_in_wave(self):
         return self.remaining_enemies

@@ -140,7 +140,6 @@ class GameWidget(BoxLayout):
         self.enemies = []
         self.add_images()
 
-
     def schedule_tasks(self):
         Clock.schedule_interval(self.spawn_enemy, self.SPAWN_INTERVAL)
         Clock.schedule_interval(self.update_enemies, 1 / 60)
@@ -155,14 +154,15 @@ class GameWidget(BoxLayout):
         col_spacing = 30
         row_spacing = 10
         start_x = 180
-        start_y = 270
+        start_y = 220
 
         for row in range(5):
             for col in range(5):
                 pos_x = start_x + col * (image_width + col_spacing)
                 pos_y = start_y + row * (image_height + row_spacing)
-                image = Image(source="path/to/your/image.png", size=(15, 15),
-                            pos=(pos_x, pos_y))
+                image = Image(
+                    source="Picture/ruin_knight.png", size=(80, 80), pos=(pos_x, pos_y)
+                )
                 self.game_area.add_widget(image)
 
     def draw_grass_and_road(self):
@@ -306,7 +306,7 @@ class GameWidget(BoxLayout):
         for tower in self.towers:
             if tower.hp > 0:
                 label_x = tower.x + (tower.width - 50) / 2
-                label_y = tower.y 
+                label_y = tower.y
 
                 if not hasattr(tower, "hp_label"):
                     tower.hp_label = Label(
@@ -398,33 +398,30 @@ class GameWidget(BoxLayout):
 
     def on_touch_down(self, touch):
         if self.selected_tower:
-            tower_height = 150 ; tower_width = 100
+            tower_height = 150
+            tower_width = 100
             touch_pos_x, touch_pos_y = self.game_area.to_widget(*touch.pos)
 
-            print(int(touch_pos_y))
-            # print(touch_pos_y % 250)
-        
-            for tower in self.towers:
-                if tower.collide_point(touch_pos_x, touch_pos_y):
-                    return True
+            for child in self.game_area.children:
+                if isinstance(child, Image) and child.source == "Picture/ruin_knight.png":
+                    if child.collide_point(touch_pos_x, touch_pos_y):
+                        tower = TowerImage(
+                            source=self.selected_tower,
+                            pos=(child.x + (child.width - tower_width) / 2, child.y + (child.height - tower_height) / 2),
+                            size=(tower_width, tower_height),
+                        )
+                        if tower.source == "Picture/archer_tower.png":
+                            tower.hp = 70
+                        if tower.source == "Picture/knight_tower.png":
+                            tower.hp = 100
+                        if tower.source == "Picture/mage_tower.png":
+                            tower.hp = 50
 
-            tower = TowerImage(
-                source=self.selected_tower,
-                pos=(touch_pos_x - tower_width / 2, touch_pos_y - tower_height / 2),
-                size=(tower_width, tower_height),
-            )
-            if tower.source == "Picture/archer_tower.png":
-                tower.hp = 70
-            if tower.source == "Picture/knight_tower.png":
-                tower.hp = 100
-            if tower.source == "Picture/mage_tower.png":
-                tower.hp = 50
+                        self.game_area.add_widget(tower)
+                        self.towers.append(tower)
 
-            self.game_area.add_widget(tower)
-            self.towers.append(tower)
-
-            self.selected_tower = None
-            return True
+                        self.selected_tower = None
+                        return True
         return super().on_touch_down(touch)
 
     def remaining_enemies_in_wave(self):

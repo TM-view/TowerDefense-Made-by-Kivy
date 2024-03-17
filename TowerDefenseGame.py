@@ -8,6 +8,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.button import Button
 from kivy.uix.behaviors import ButtonBehavior
+from kivy.properties import ObjectProperty
 from kivy.uix.image import AsyncImage
 from kivy.uix.label import Label
 import random
@@ -77,6 +78,9 @@ class GameWidget(BoxLayout):
     ENEMY_SIZE = (90, 90)
     SPAWN_INTERVAL = 3
     BULLET_SPEED = 5
+
+    truck_movement = ObjectProperty(None)
+    collided_truck = None
 
     TOWER_PRICES = {
         "Picture/archer_tower1.png": 130,
@@ -173,13 +177,13 @@ class GameWidget(BoxLayout):
 
         for row in range(5):
             for col in range(1):
-                pos_x = start_x + col * (image_width )
+                pos_x = start_x + col * (image_width)
                 pos_y = start_y + row * (image_height)
                 truck = Image(
                     source="Picture/truck.png", size=(150, 150), pos=(pos_x, pos_y)
                 )
-                self.game_area.add_widget(truck)
-    
+                self.game_area.add_widget(truck, index=0)
+
     def move_truck(self):
         truck = None
         for child in self.game_area.children:
@@ -191,19 +195,22 @@ class GameWidget(BoxLayout):
             truck.x += 5
             if truck.x > Window.width:
                 self.game_area.remove_widget(truck)
-    
-    def check_enemy_truck_collision(self, enemy):
-        truck = None
-        for child in self.game_area.children:
-            if isinstance(child, Image) and child.source == "Picture/truck.png":
-                truck = child
-                break
 
-        if truck:
-            if enemy.collide_widget(truck):
-                self.remove_enemy_attack(enemy)
-                self.game_area.remove_widget(enemy)
-                return True
+    def check_truck_collision(self, enemy):
+        for truck in self.game_area.children:
+            if isinstance(truck, Image) and truck.source == "Picture/truck.png":
+                if truck.collide_point(enemy.x, enemy.y):
+                    self.remove_enemy_attack(enemy)
+                    self.game_area.remove_widget(enemy)
+
+                    self.collided_truck = truck
+
+                    if not self.truck_movement:
+                        self.truck_movement = Clock.schedule_interval(
+                            self.move_truck_right_continuous, 0.1
+                        )
+
+                    return True
         return False
 
     def draw_grass_and_road(self):
@@ -216,19 +223,19 @@ class GameWidget(BoxLayout):
             for j in range(15):
                 pos = (i * tile_width, j * tile_height)
                 if j == 0:
-                    if i == 0 :
-                        texture = 'Picture/BL.png'
-                    elif i == 13 :
-                        texture = 'Picture/BR.png'
-                    else : 
-                        texture  = 'Picture/BM.png'
+                    if i == 0:
+                        texture = "Picture/BL.png"
+                    elif i == 13:
+                        texture = "Picture/BR.png"
+                    else:
+                        texture = "Picture/BM.png"
                 elif j == 1:
-                    if i == 0 :
-                        texture = 'Picture/TL.png'
-                    elif i == 13 :
-                        texture = 'Picture/TR.png'
-                    else : 
-                        texture  = 'Picture/TM.png'
+                    if i == 0:
+                        texture = "Picture/TL.png"
+                    elif i == 13:
+                        texture = "Picture/TR.png"
+                    else:
+                        texture = "Picture/TM.png"
                 else:
                     texture = grass_texture
                 with self.game_area.canvas:
@@ -270,7 +277,7 @@ class GameWidget(BoxLayout):
             size=(30, 30),
         )
         bullet.damage = bullet_damage
-        bullet.distance = bullet_distance  
+        bullet.distance = bullet_distance
         bullet.init_pos = (tower.x, tower.y)
         self.game_area.add_widget(bullet)
         self.bullets.append(bullet)
@@ -289,8 +296,6 @@ class GameWidget(BoxLayout):
                 self.WAVE_ENEMY_COUNTS.append(self.WAVE_ENEMY_COUNTS[-1] + 10)
                 self.current_wave_label.text = f"Wave: {self.current_wave}"
                 self.SPAWN_INTERVAL -= 0.5
-                # print("yes")
-                # print("value:",self.SPAWN_INTERVAL)
 
         if self.remaining_enemies > 0:
             enemy_pos_y = random.randrange(1, 6) * (Window.height // 6)
@@ -328,12 +333,9 @@ class GameWidget(BoxLayout):
                 enemy.move_speed = 0
                 continue
             else:
-                # enemy.move_speed = 1
                 enemy.move_speed = 5
 
-            if self.check_enemy_truck_collision(enemy):
-                self.remove_enemy_attack(enemy)
-                enemies_to_remove.append(enemy)
+            if self.check_truck_collision(enemy):
                 continue
 
             for bullet in self.bullets:
@@ -401,6 +403,11 @@ class GameWidget(BoxLayout):
                     self.game_area.remove_widget(tower.hp_label)
                     del tower.hp_label
 
+    def move_truck_right_continuous(self, dt):
+        if self.collided_truck:
+            truck_speed = 100
+            self.collided_truck.x += truck_speed
+
     def check_enemy_in_front_of_tower(self, enemy):
         for tower in self.towers:
             if 40 > enemy.x - tower.x - tower.width / 2 > 30 and (
@@ -461,14 +468,13 @@ class GameWidget(BoxLayout):
         for bullet in self.bullets:
             bullet.x += self.BULLET_SPEED
             if bullet.x > bullet.distance + bullet.init_pos[0]:
-                self.to_remove.append(bullet)  
+                self.to_remove.append(bullet)
 
         for item in self.to_remove:
             if item in self.bullets:
                 self.bullets.remove(item)
                 self.game_area.remove_widget(item)
         self.to_remove.clear()
-
 
     def on_touch_down(self, touch):
         if self.selected_tower:

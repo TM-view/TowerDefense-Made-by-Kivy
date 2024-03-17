@@ -78,7 +78,6 @@ class GameWidget(BoxLayout):
     ENEMY_SIZE = (100, 100)
     ENEMY_SPEED = 1
     SPAWN_INTERVAL = 3
-
     BULLET_SPEED = 5
 
     TOWER_PRICES = {
@@ -86,6 +85,17 @@ class GameWidget(BoxLayout):
         "Picture/knight_tower.png": 50,
         "Picture/mage_tower.png": 250,
     }
+
+    TOWER_SHOOT_INTERVAL = {
+        "Picture/archer_tower.png": 1,  
+        "Picture/knight_tower.png":2,   
+        "Picture/mage_tower.png": 3,     
+    }
+
+    tower_last_shot = {}
+    WAVE_ENEMY_COUNTS = [10]
+    current_wave = 0
+    remaining_enemies = 0
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -106,15 +116,32 @@ class GameWidget(BoxLayout):
         self.to_remove = []
         self.selected_tower = None
 
-        self.money = 1000
+        self.money = 500
         self.money_label = Label(
             text=f"$Money: {self.money}", size_hint_y=None, height=30, font_size=36
         )
         self.add_widget(self.money_label)
 
+        self.remaining_enemies_label = Label(
+            text="Remaining Enemies: 0",
+            size_hint_y=None,
+            height=30,
+            font_size=20
+        )
+        self.add_widget(self.remaining_enemies_label)
+
+        self.current_wave_label = Label(
+            text="Wave: 1",
+            size_hint_y=None,
+            height=30,
+            font_size=20
+        )
+        self.add_widget(self.current_wave_label)
+
         self.menu.size_hint = (None, None)
         self.menu.size = (500, 200)
         self.menu.pos_hint = {"center_x": 0.5}
+
 
     def init_environment(self):
         self.draw_grass_and_road()
@@ -158,14 +185,33 @@ class GameWidget(BoxLayout):
                     bullet_image = "Picture/magic_power.png"
                 else:
                     bullet_image = "Picture/Bullet.png"
+                    
+                if self.can_shoot(tower):
+                    self.shoot_bullet(tower)
+                    self.tower_last_shot[tower] = Clock.get_time()
 
-                bullet = Image(
-                    source=bullet_image,
-                    pos=(tower.x + tower.width, tower.y + tower.height / 2),
-                    size=(30, 30),
-                )
-                self.game_area.add_widget(bullet)
-                self.bullets.append(bullet)
+    def can_shoot(self, tower):
+        last_shot_time = self.tower_last_shot.get(tower, 0)
+        shoot_interval = self.TOWER_SHOOT_INTERVAL.get(tower.source, 1)
+        return Clock.get_time() - last_shot_time >= shoot_interval
+
+    def shoot_bullet(self, tower):
+        if tower.source == "Picture/archer_tower.png":
+            bullet_image = "Picture/arrow.png"
+        elif tower.source == "Picture/knight_tower.png":
+            bullet_image = "Picture/sword.png"
+        elif tower.source == "Picture/mage_tower.png":
+            bullet_image = "Picture/magic_power.png"
+        else:
+            bullet_image = "Picture/Bullet.png"
+
+        bullet = Image(
+            source=bullet_image,
+            pos=(tower.x + tower.width, tower.y + tower.height / 2),
+            size=(30, 30),
+        )
+        self.game_area.add_widget(bullet)
+        self.bullets.append(bullet)
 
     def add_tower(self, image_source):
         if self.money >= self.TOWER_PRICES.get(image_source, 0):
@@ -174,16 +220,30 @@ class GameWidget(BoxLayout):
             self.money_label.text = f"Money: {self.money}"
 
     def spawn_enemy(self, dt):
-        enemy_pos_y = random.randrange(1,6) * (Window.height // 6)
-        enemy = Image(
-            source="Picture/s1.png",
-            pos=(Window.width, enemy_pos_y),
-            size=self.ENEMY_SIZE,
-        )
-        enemy.hp = 50
-        enemy.atk = 0.5
-        self.game_area.add_widget(enemy)
-        self.enemies.append(enemy)
+        if self.remaining_enemies == 0:
+            self.current_wave += 1
+            if self.current_wave <= len(self.WAVE_ENEMY_COUNTS):
+                self.remaining_enemies = self.WAVE_ENEMY_COUNTS[self.current_wave - 1]
+                self.WAVE_ENEMY_COUNTS.append(self.WAVE_ENEMY_COUNTS[-1] + 10)
+                self.current_wave_label.text = f"Wave: {self.current_wave}"
+
+        if self.remaining_enemies > 0:
+            enemy_pos_y = random.randrange(1, 6) * (Window.height // 6)
+            enemy = Image(
+                source="Picture/s1.png",
+                pos=(Window.width, enemy_pos_y),
+                size=self.ENEMY_SIZE,
+            )
+            enemy.hp = 10
+            enemy.atk = 0.5
+            self.game_area.add_widget(enemy)
+            self.enemies.append(enemy)
+            self.remaining_enemies -= 1
+            self.update_remaining_enemies_label()
+
+
+    def update_remaining_enemies_label(self):
+        self.remaining_enemies_label.text = f"Remaining Enemies: {self.remaining_enemies_in_wave()}"
 
     def update_enemies(self, dt):
         enemies_to_remove = []
@@ -210,6 +270,8 @@ class GameWidget(BoxLayout):
                         if hasattr(enemy, "hp_label"):
                             self.game_area.remove_widget(enemy.hp_label)
                             del enemy.hp_label
+                        self.money += 100
+                        self.money_label.text = f"Money: {self.money}"
                     break
 
         for enemy in enemies_to_remove:
@@ -310,6 +372,7 @@ class GameWidget(BoxLayout):
                 del enemy.hp_label
 
 
+
     def update_animation(self, dt):
         for enemy in self.enemies:
             current_pose = int(enemy.source[-5])
@@ -361,11 +424,15 @@ class GameWidget(BoxLayout):
             return True
         return super().on_touch_down(touch)
 
+    def remaining_enemies_in_wave(self):
+        return self.remaining_enemies
+
 
 class MyApp(App):
     def build(self):
         Window.fullscreen = "auto"
-        return GameWidget()
+        game_widget = GameWidget()
+        return game_widget
 
 
 if __name__ == "__main__":

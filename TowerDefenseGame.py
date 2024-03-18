@@ -315,12 +315,14 @@ class GameWidget(FloatLayout):
                     self.game_area.remove_widget(enemy)
 
                     self.collided_truck = truck
-
                     if not self.truck_movement:
                         self.truck_movement = Clock.schedule_interval(
                             self.move_truck_right_continuous, 0.1
                         )
-
+                    enemy_collision_sound = SoundLoader.load('Sound/Bone_hit.mp3')
+                    if enemy_collision_sound:
+                        enemy_collision_sound.play()
+                        Clock.schedule_once(lambda dt: self.stop_sound(enemy_collision_sound), 0.8)
                     return True
         return False
 
@@ -474,6 +476,11 @@ class GameWidget(FloatLayout):
                     self.bullets.remove(bullet)
                     self.game_area.remove_widget(bullet)
                     enemy.hp -= bullet.damage
+                    hit_sound = SoundLoader.load('Sound/Bone_hit.mp3')
+                    if hit_sound:
+                        hit_sound.volume = 0.1
+                        hit_sound.play()
+                        Clock.schedule_once(lambda dt: self.stop_sound(hit_sound), 0.8)
                     if enemy.hp <= 0:
                         enemies_to_remove.append(enemy)
                         if hasattr(enemy, "hp_label"):
@@ -510,10 +517,14 @@ class GameWidget(FloatLayout):
                     self.game_area.remove_widget(enemy.hp_label)
                     del enemy.hp_label
 
+    def stop_sound(self, sound):
+        sound.stop()
+
     def move_truck_right_continuous(self, dt):
         if self.collided_truck:
             truck_speed = 100
             self.collided_truck.x += truck_speed
+        
 
     def check_enemy_in_front_of_tower(self, enemy):
         for tower in self.towers:
@@ -706,10 +717,10 @@ class GameWidget(FloatLayout):
 class MyApp(App):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.background_music = SoundLoader.load('Sound/BGM.mp3')
+        self.background_music = SoundLoader.load('Sound/BGM1.mp3')
         if self.background_music:
             self.background_music.loop = True
-            self.background_music.volume = 0.5
+            self.background_music.volume = 0.02
 
     def build(self):
         Window.fullscreen = "auto"

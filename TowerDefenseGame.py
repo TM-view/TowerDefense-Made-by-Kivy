@@ -29,7 +29,7 @@ class Menu(BoxLayout):
         self.spacing = 40
         self.size_hint_x = None
         self.width = 500
-        self.pos_hint = {"left": 1, "center_y": 0.5}
+        self.pos_hint = {"center_x": 0.5}
 
     def add_menu_items(self):
         tower_prices = GameWidget.TOWER_PRICES
@@ -236,7 +236,7 @@ class GameWidget(FloatLayout):
 
         self.money_label.size_hint_x = None
         self.money_label.width = 300
-        self.money_label.pos_hint = {"right": 0.98 }
+        self.money_label.pos_hint = {"": 0.98 }
 
         self.current_wave_label.size_hint_x = None
         self.current_wave_label.width = 300
@@ -248,7 +248,7 @@ class GameWidget(FloatLayout):
 
         self.menu.size_hint = (None, None)
         self.menu.size = (500, 200)
-        self.menu.pos_hint = {"left": 0.5}
+        self.menu.pos_hint = {"right": 0.407}
 
 
 

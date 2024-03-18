@@ -12,7 +12,7 @@ from kivy.uix.behaviors import ButtonBehavior
 from kivy.properties import ObjectProperty
 from kivy.uix.image import AsyncImage
 from kivy.uix.label import Label
-from kivy.uix.popup import Popup
+from kivy.core.audio import SoundLoader 
 import random
 
 Config.set("graphics", "fullscreen", "auto")
@@ -202,8 +202,6 @@ class GameWidget(FloatLayout):
         self.init_environment()
         self.schedule_tasks()
         self.keys_down = set()
-
-
 
         self.towers = []
         self.bullets = []
@@ -706,10 +704,23 @@ class GameWidget(FloatLayout):
         return self.remaining_enemies
 
 class MyApp(App):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.background_music = SoundLoader.load('Sound/BGM.mp3')
+        if self.background_music:
+            self.background_music.loop = True
+            self.background_music.volume = 0.5
+
     def build(self):
         Window.fullscreen = "auto"
         game_widget = GameWidget()
+        if self.background_music:
+            self.background_music.play()
         return game_widget
+
+    def on_stop(self):
+        if self.background_music:
+            self.background_music.stop()
 
 
 if __name__ == "__main__":

@@ -81,10 +81,75 @@ class Menu(BoxLayout):
             on_press=lambda instance: self.on_button_press("Picture/archer_tower2.png")
         )
 
+        button5 = Button(
+            size_hint_y=None,
+            size_hint_x=None,
+            height=150,
+            width=100,
+            background_normal="Picture/knight_tower2.png",
+            text="100",
+        )
+        button5.bind(
+            on_press=lambda instance: self.on_button_press("Picture/knight_tower2.png")
+        )
+
+        button6 = Button(
+            size_hint_y=None,
+            size_hint_x=None,
+            height=150,
+            width=100,
+            background_normal="Picture/mage_tower2.png",
+            text="480",
+        )
+        button6.bind(
+            on_press=lambda instance: self.on_button_press("Picture/mage_tower2.png")
+        )
+
+        button7 = Button(
+            size_hint_y=None,
+            size_hint_x=None,
+            height=150,
+            width=100,
+            background_normal="Picture/archer_tower3.png",
+            text="500",
+        )
+        button7.bind(
+            on_press=lambda instance: self.on_button_press("Picture/archer_tower3.png")
+        )
+
+        button8 = Button(
+            size_hint_y=None,
+            size_hint_x=None,
+            height=150,
+            width=100,
+            background_normal="Picture/knight_tower3.png",
+            text="230",
+        )
+        button8.bind(
+            on_press=lambda instance: self.on_button_press("Picture/knight_tower3.png")
+        )
+
+        button9 = Button(
+            size_hint_y=None,
+            size_hint_x=None,
+            height=150,
+            width=100,
+            background_normal="Picture/mage_tower3.png",
+            text="1000",
+        )
+        button9.bind(
+            on_press=lambda instance: self.on_button_press("Picture/mage_tower3.png")
+        )
+
         self.add_widget(button1)
         self.add_widget(button2)
         self.add_widget(button3)
         self.add_widget(button4)
+        self.add_widget(button5)
+        self.add_widget(button6)
+        self.add_widget(button7)
+        self.add_widget(button8)
+        self.add_widget(button9)
 
     def on_button_press(self, image_source):
         game_widget = App.get_running_app().root
@@ -103,12 +168,24 @@ class GameWidget(FloatLayout):
         "Picture/archer_tower1.png": 130,
         "Picture/knight_tower1.png": 50,
         "Picture/mage_tower1.png": 250,
+        "Picture/archer_tower2.png": 260,
+        "Picture/knight_tower2.png": 100,
+        "Picture/mage_tower2.png": 480,
+        "Picture/archer_tower3.png": 500,
+        "Picture/knight_tower3.png": 230,
+        "Picture/mage_tower3.png": 1000,
     }
 
     TOWER_SHOOT_INTERVAL = {
-        "Picture/archer_tower1.png": 1,
+        "Picture/archer_tower1.png": 3,
         "Picture/knight_tower1.png": 2,
-        "Picture/mage_tower1.png": 3,
+        "Picture/mage_tower1.png": 1,
+        "Picture/archer_tower2.png": 4,
+        "Picture/knight_tower2.png": 3,
+        "Picture/mage_tower2.png": 2,
+        "Picture/archer_tower3.png": 5,
+        "Picture/knight_tower3.png": 4,
+        "Picture/mage_tower3.png": 3,
     }
 
     tower_last_shot = {}
@@ -302,10 +379,32 @@ class GameWidget(FloatLayout):
             bullet_image = "Picture/magic_power.png"
             bullet_damage = 3
             bullet_distance = 800
-        else:
-            bullet_image = "Picture/Bullet.png"
-            bullet_damage = 1
+
+        elif tower.source == "Picture/archer_tower2.png":
+            bullet_image = "Picture/arrow.png"
+            bullet_damage = 2
+            bullet_distance = 1500
+        elif tower.source == "Picture/knight_tower2.png":
+            bullet_image = "Picture/sword.png"
+            bullet_damage = 4
             bullet_distance = 500
+        elif tower.source == "Picture/mage_tower2.png":
+            bullet_image = "Picture/magic_power.png"
+            bullet_damage = 6
+            bullet_distance = 800
+        
+        elif tower.source == "Picture/archer_tower3.png":
+            bullet_image = "Picture/arrow.png"
+            bullet_damage = 4
+            bullet_distance = 1500
+        elif tower.source == "Picture/knight_tower3.png":
+            bullet_image = "Picture/sword.png"
+            bullet_damage = 8
+            bullet_distance = 500
+        elif tower.source == "Picture/mage_tower3.png":
+            bullet_image = "Picture/magic_power.png"
+            bullet_damage = 12
+            bullet_distance = 800
 
         bullet = Image(
             source=bullet_image,
@@ -321,10 +420,6 @@ class GameWidget(FloatLayout):
     def add_tower(self, image_source):
         if self.money >= self.TOWER_PRICES.get(image_source, 0):
             self.selected_tower = image_source
-            # ป้อมอันไหน
-            # print(self.selected_tower)
-            # self.money -= self.TOWER_PRICES.get(image_source, 0)
-            # self.money_label.text = f"Money: {self.money}"
 
     def spawn_enemy(self, dt):
         if self.remaining_enemies == 0:
@@ -417,30 +512,6 @@ class GameWidget(FloatLayout):
                     self.game_area.remove_widget(enemy.hp_label)
                     del enemy.hp_label
 
-    def update_towers(self, dt):
-        for tower in self.towers:
-            if tower.hp > 0:
-                label_x = tower.x + (tower.width - 50) / 2
-                label_y = tower.y
-
-                if not hasattr(tower, "hp_label"):
-                    tower.hp_label = Label(
-                        text=f"HP: {tower.hp}",
-                        pos=(label_x, label_y),
-                        size=(50, 20),
-                        color=(1, 1, 1, 1),
-                        font_size=18,
-                        bold=True,
-                    )
-                    self.game_area.add_widget(tower.hp_label)
-                else:
-                    tower.hp_label.pos = (label_x, label_y + tower.height)
-                    tower.hp_label.text = f"HP: {tower.hp}"
-            else:
-                if hasattr(tower, "hp_label"):
-                    self.game_area.remove_widget(tower.hp_label)
-                    del tower.hp_label
-
     def move_truck_right_continuous(self, dt):
         if self.collided_truck:
             truck_speed = 100
@@ -520,8 +591,7 @@ class GameWidget(FloatLayout):
             if isinstance(child, Image):
                 if child.collide_point(x, y):
                     images_at_position.append(child.source)
-                    print(images_at_position)
-        return images_at_position
+        return images_at_position[0]
 
     def on_touch_down(self, touch):
         if self.selected_tower:
@@ -531,13 +601,51 @@ class GameWidget(FloatLayout):
 
             for existing_tower in self.towers:
                 if existing_tower.collide_point(touch_pos_x, touch_pos_y):
-                    self.find_images_at_position(touch_pos_x,touch_pos_y)
+                    current_tower = self.find_images_at_position(touch_pos_x,touch_pos_y).split('/')[1].split('.')[0].split('_')[1][-1]
+                    new_tower = self.selected_tower.split('/')[1].split('.')[0].split('_')[1][-1]
+                    current_tower = int(current_tower) ; new_tower = int(new_tower)
+                    if type(current_tower) != str :
+                        isSame = self.find_images_at_position(touch_pos_x,touch_pos_y).split('/')[1].split('_')[0] == self.selected_tower.split('/')[1].split('_')[0]
+                        if int(new_tower) - int(current_tower) == 1 and isSame:
+                            self.remove_tower(existing_tower)
+                            for child in self.game_area.children:
+                                if (
+                                    isinstance(child, Image)
+                                    and child.source == "Picture/ruin_knight.png"
+                                ):
+                                    if child.collide_point(touch_pos_x, touch_pos_y):
+                                        tower = TowerImage(
+                                            source=self.selected_tower,
+                                            pos=(
+                                                child.x + (child.width - tower_width) / 2,
+                                                child.y + (child.height - tower_height) / 2,
+                                            ),
+                                            size=(tower_width, tower_height),
+                                        )
+                                        if tower.source == "Picture/archer_tower2.png":
+                                            tower.hp = 140
+                                        if tower.source == "Picture/knight_tower2.png":
+                                            tower.hp = 200
+                                        if tower.source == "Picture/mage_tower2.png":
+                                            tower.hp = 100
+                                        if tower.source == "Picture/archer_tower3.png":
+                                            tower.hp = 280
+                                        if tower.source == "Picture/knight_tower3.png":
+                                            tower.hp = 400
+                                        if tower.source == "Picture/mage_tower3.png":
+                                            tower.hp = 200
+
+                                        self.game_area.add_widget(tower)
+                                        self.towers.append(tower)
+
+                                        self.selected_tower = None
+                                        return True
                     return True
                 
             for child in self.game_area.children:
                 if (
                     isinstance(child, Image)
-                    and child.source == "Picture/ruin_knight.png"
+                    and child.source == "Picture/ruin_knight.png" and self.selected_tower.split('_')[1] == "tower1.png"
                 ):
                     if child.collide_point(touch_pos_x, touch_pos_y):
                         tower = TowerImage(
@@ -565,37 +673,37 @@ class GameWidget(FloatLayout):
 
     def remaining_enemies_in_wave(self):
         return self.remaining_enemies
-    
-    def upgrade_tower(self):
-        if self.selected_tower:
-            print("s")
-            price = self.TOWER_PRICES.get(self.selected_tower, 0)
-            if self.money >= price * 2:
-                print("s1")
-                for tower in self.towers:
-                    print("s2")
-                    if tower.source == self.selected_tower:
-                        print("s3")
-                        self.money -= price * 2
-                        self.money_label.text = f"Money: {self.money}"
-                        tower.hp += 50
-                        if hasattr(tower, "hp_label"):
-                            tower.hp_label.text = f"HP: {tower.hp}"
-                        if tower.source == "Picture/archer_tower.png":
-                            if tower.hp >= 150:
-                                tower.source = "Picture/archer_tower_level2.png"
-                                print("1")
-                        elif tower.source == "Picture/knight_tower.png":
-                            if tower.hp >= 200:
-                                tower.source = "Picture/knight_tower_level2.png"
-                                print("2")
-                        elif tower.source == "Picture/mage_tower.png":
-                            if tower.hp >= 300:
-                                tower.source = "Picture/mage_tower_level2.png"
-                                print("3")
 
-                        break
 
+    def update_towers(self, dt):
+        for tower in self.towers:
+            if hasattr(tower, "hp") and tower.hp > 0: 
+                label_x = tower.x + (tower.width - 50) / 2
+                label_y = tower.y
+
+                if not hasattr(tower, "hp_label"):
+                    tower.hp_label = Label(
+                        text=f"HP: {tower.hp}",
+                        pos=(label_x, label_y),
+                        size=(50, 20),
+                        color=(1, 1, 1, 1),
+                        font_size=18,
+                        bold=True,
+                    )
+                    self.game_area.add_widget(tower.hp_label)
+                else:
+                    tower.hp_label.pos = (label_x, label_y + tower.height)
+                    tower.hp_label.text = f"HP: {tower.hp}"
+            else:
+                if hasattr(tower, "hp_label"):
+                    self.game_area.remove_widget(tower.hp_label)
+                    del tower.hp_label
+                    self.towers.remove(tower)  # ลบป้อมที่มี hp น้อยกว่าหรือเท่ากับ 0
+                    self.game_area.remove_widget(tower)
+
+
+    def remaining_enemies_in_wave(self):
+        return self.remaining_enemies
 
 class MyApp(App):
     def build(self):

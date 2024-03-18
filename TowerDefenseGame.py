@@ -13,6 +13,7 @@ from kivy.properties import ObjectProperty
 from kivy.uix.image import AsyncImage
 from kivy.uix.label import Label
 from kivy.core.audio import SoundLoader 
+from kivy.uix.screenmanager import ScreenManager, Screen
 import random
 
 Config.set("graphics", "fullscreen", "auto")
@@ -29,7 +30,7 @@ class Menu(BoxLayout):
         self.spacing = 40
         self.size_hint_x = None
         self.width = 500
-        self.pos_hint = {"left": 1, "center_y": 0.5}
+        self.pos_hint = {"center_x": 0.5}
 
     def add_menu_items(self):
         tower_prices = GameWidget.TOWER_PRICES
@@ -152,8 +153,9 @@ class Menu(BoxLayout):
         self.add_widget(button9)
 
     def on_button_press(self, image_source):
-        game_widget = App.get_running_app().root
+        game_widget = App.get_running_app().root.get_screen('game').game_widget
         game_widget.add_tower(image_source)
+
     
 
 class GameWidget(FloatLayout):
@@ -246,7 +248,7 @@ class GameWidget(FloatLayout):
 
         self.menu.size_hint = (None, None)
         self.menu.size = (500, 200)
-        self.menu.pos_hint = {"left": 0.5}
+        self.menu.pos_hint = {"right": 0.407}
 
 
 
@@ -713,7 +715,58 @@ class GameWidget(FloatLayout):
 
     def remaining_enemies_in_wave(self):
         return self.remaining_enemies
+class TitleScreen(Screen):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
 
+
+        self.background = Image(source="Picture/Bg_startgame.png", allow_stretch=True, keep_ratio=False)
+        self.add_widget(self.background)
+
+
+        self.layout = BoxLayout(orientation="vertical", padding=(50, 0))
+        self.add_widget(self.layout)
+
+      
+        self.title_label = Label(
+            text="Tower Defense Game of truck-san",
+            size_hint=(1, 0.7),
+            font_size=100,
+            bold=True,
+            color=(0, 0, 0, 1) 
+        )
+        self.layout.add_widget(self.title_label)
+
+        self.start_button = Button(
+            # text="Start Game",
+        size_hint=(0.4, 0.4),
+        size=(1000, 1000),
+        font_size=30,
+        background_normal="Picture/start_button.png", 
+        pos_hint={"center_x": 0.5}
+        )
+        self.start_button.bind(on_press=self.start_game)
+        self.layout.add_widget(self.start_button)
+
+    def start_game(self, instance):
+        self.manager.current = "game"
+
+class GameScreen(Screen):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.game_widget = GameWidget()
+        self.add_widget(self.game_widget)
+
+
+class TowerDefenseApp(App):
+    def build(self):
+        Window.fullscreen = "auto"
+        self.screen_manager = ScreenManager()
+        self.title_screen = TitleScreen(name="title")
+        self.game_screen = GameScreen(name="game")
+        self.screen_manager.add_widget(self.title_screen)
+        self.screen_manager.add_widget(self.game_screen)
+        return self.screen_manager
 class MyApp(App):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -735,4 +788,4 @@ class MyApp(App):
 
 
 if __name__ == "__main__":
-    MyApp().run()
+    TowerDefenseApp().run()
